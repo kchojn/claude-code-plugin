@@ -1,7 +1,8 @@
 # Contributing
 
 This repo holds prompt files for Claude Code: skills, subagent definitions, and the sourced rules they follow. There is
-nothing to build, lint, or unit test. Frontmatter fields and the way the pieces fit are described in `CLAUDE.md`.
+nothing to build or unit test. `claude plugin validate .` checks the manifests and the YAML, but it does
+not catch a misspelled agent field. Frontmatter fields and the way the pieces fit are described in `CLAUDE.md`.
 
 ## Development loop
 
@@ -10,8 +11,9 @@ nothing to build, lint, or unit test. Frontmatter fields and the way the pieces 
 3. Start Claude Code with the clone loaded as a plugin: `claude --plugin-dir /path/to/clone`.
 4. Run the skill for real: `/tradecraft:lead <task>`, `/tradecraft:pr-review <pr>`, or `/tradecraft:pr-review-watch`.
 
-The only test is a real run. `/tradecraft:pr-review <pr>` is a dry run by default: it prints findings and dropped
-candidates and touches nothing on GitHub.
+Test a skill with a real run. `/tradecraft:pr-review <pr>` is a dry run by default: it prints findings and dropped
+candidates and touches nothing on GitHub. The official scored test is `claude plugin eval`; `evals/README.md` gives the
+command for each tag and the runner for the profiler cases. All of it spends real usage.
 
 ## Rules for a change
 
