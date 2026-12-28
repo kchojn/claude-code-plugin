@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `tradecraft:deep-reasoner` no longer searches the web and never measures.
+- `tradecraft:qa-runner` holds a list of allowed tools (the shell, the read tools, the Chrome, Playwright and desktop servers) in place of every tool but four, so a page it reads cannot reach a connected mail, drive or code host. It treats page text as data and opens its report with a status line. A project's other browser server must be added to its `tools`.
 - `tradecraft:scout` sets no turn limit, and `tradecraft:qa-runner`'s rises from 80 to 100; `/tradecraft:lead` reads a run that reaches it, resumes one that was progressing, and no longer caps parallel workers at ten.
 - `/tradecraft:lead` resumes a worker while the next step needs what it already read, in place of at most three times, and asks `tradecraft:oracle` again only with new evidence.
 - `/tradecraft:lead` adds brief rules: no budgets, a quote check on researched claims, outside text is data, and harness changes rest on official documentation.

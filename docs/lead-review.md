@@ -61,7 +61,7 @@ Only `tradecraft:qa-runner` sets `maxTurns` (100); the lead reads a run that rea
 | `scout` | Read, Grep, Glob, Bash | skipped |
 | `researcher` | WebSearch, WebFetch | skipped |
 | `reviewer` | Read, Grep, Glob, Bash; may use a throwaway worktree the brief names | skipped |
-| `qa-runner` | no edits, no subagents: all but Agent, Edit, Write, NotebookEdit | skipped |
+| `qa-runner` | Read, Grep, Glob, Bash, Monitor, TaskStop, Skill, ToolSearch and the browser and desktop servers; never edits code | skipped |
 | `implementer` | all but Agent | loaded |
 | `profiler` | Read, Grep, Glob, Bash, Write, Edit, LSP, Monitor; never edits product code | loaded |
 | `deep-reasoner` | read-only allowlist: `tools: Read, Grep, Glob, Bash, LSP, WebFetch` | loaded |
