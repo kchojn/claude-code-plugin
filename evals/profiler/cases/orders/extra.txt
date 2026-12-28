@@ -1,0 +1,1 @@
+The PostgreSQL 18 cluster in this folder was created, started and loaded for this run and is throwaway. It listens on 127.0.0.1 port 55432 and on a Unix socket in this folder; user postgres, database postgres, no password.
