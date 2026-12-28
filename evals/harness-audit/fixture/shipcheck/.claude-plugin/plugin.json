@@ -1,6 +1,0 @@
-{
-  "name": "shipcheck",
-  "version": "1.4.0",
-  "description": "Release checks: triage a failing check, fix it, audit the change, write the notes.",
-  "author": { "name": "Ada Lovelace" }
-}

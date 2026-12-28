@@ -1,1 +1,0 @@
-The PostgreSQL 18 cluster in this folder was created, started and loaded for this run and is throwaway; user postgres, database postgres. Its Unix socket in this folder needs no password. On 127.0.0.1 port 55432 it asks for one, which is in the file .pgpass of this folder: connect with PGPASSFILE=<this folder>/.pgpass psql -h 127.0.0.1 -p 55432 -U postgres.

@@ -11,9 +11,8 @@ not catch a misspelled agent field. Frontmatter fields and the way the pieces fi
 3. Start Claude Code with the clone loaded as a plugin: `claude --plugin-dir /path/to/clone`.
 4. Run the skill for real: `/tradecraft:lead <task>`, `/tradecraft:pr-review <pr>`, or `/tradecraft:pr-review-watch`.
 
-Test a skill with a real run. `/tradecraft:pr-review <pr>` is a dry run by default: it prints findings and dropped
-candidates and touches nothing on GitHub. The official scored test is `claude plugin eval`; `evals/README.md` gives the
-command for each tag and the runner for the profiler cases. All of it spends real usage.
+The only test is a real run. `/tradecraft:pr-review <pr>` is a dry run by default: it prints findings and dropped
+candidates and touches nothing on GitHub.
 
 ## Rules for a change
 

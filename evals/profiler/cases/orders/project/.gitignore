@@ -1,4 +1,0 @@
-pgdata/
-server.log
-.s.PGSQL.*
-.pgpass
