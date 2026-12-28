@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tradecraft:researcher`, a Sonnet worker that finds and quotes sources outside the repository, with WebSearch and WebFetch only.
 - `tradecraft:profiler`, a Sonnet worker that measures speed and memory and returns a verdict and a recipe file. Its file names no language and no tool: it measures with the tool the brief names or the project already uses, and when there is neither, `/tradecraft:lead` has `tradecraft:researcher` find the best current one first.
 - `tradecraft:harness-expert`, an Opus worker that designs and reviews agent definitions, skills, prompts and configuration against the official Claude Code and Codex documentation and quotes the sentence behind each ruling. `/tradecraft:lead` sends such phases to it.
+- Two prompts in `prompts/`: one derives types that are written out twice, one removes workarounds for browsers the project no longer supports. Prompts now sit in one folder per group: `prompts/modeling/` and `prompts/cleanup/`.
 
 ### Changed
 
