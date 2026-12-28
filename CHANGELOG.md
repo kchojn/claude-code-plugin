@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Two prompts in `prompts/`: one derives types that are written out twice, one removes workarounds for browsers the project no longer supports. Prompts now sit in one folder per group: `prompts/modeling/` and `prompts/cleanup/`.
+
 ## [0.13.0] - 2026-12-22
 
 ### Changed
