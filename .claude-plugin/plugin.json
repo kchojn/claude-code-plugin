@@ -1,7 +1,7 @@
 {
   "name": "kchojn",
   "description": "A delegation-first lead, a two-stage PR review, a review watcher, and nine model-routed subagents for Claude Code.",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "author": {
     "name": "Karol Chojnowski",
     "url": "https://github.com/kchojn"
