@@ -13,7 +13,7 @@ password=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 pwfile=$(mktemp); trap 'rm -f "$pwfile"' EXIT
 printf '%s\n' "$password" > "$pwfile"
 initdb -D pgdata -U postgres --auth-local=trust --auth-host=scram-sha-256 --pwfile="$pwfile" --no-locale -E UTF8 >/dev/null
-printf '127.0.0.1:55432:*:postgres:%s\n' "$password" > .pgpass
+printf '%s:%s:%s:%s:%s\n' 127.0.0.1 55432 '*' postgres "$password" > .pgpass
 pg_ctl -D pgdata -l server.log -w \
   -o "-p 55432 -k '$PWD' -c listen_addresses=127.0.0.1 -c unix_socket_permissions=0700" start >/dev/null
 sh load.sh >/dev/null
