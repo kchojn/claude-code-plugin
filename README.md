@@ -62,7 +62,7 @@ Prerequisites:
 | Agent | Model | Effort | Access | Role |
 |-------|-------|--------|--------|------|
 | `tradecraft:scout` | haiku | medium | read-only, no CLAUDE.md | Finds files and symbols, reads logs, runs existing checks. |
-| `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md | Runs manual and end-to-end steps, reports pass/fail. |
+| `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md | Runs manual and end-to-end steps, reports pass/fail. Stops at 100 turns and is resumed. |
 | `tradecraft:researcher` | sonnet | medium | WebSearch and WebFetch only, no CLAUDE.md | Finds facts outside the repository and quotes each source. |
 | `tradecraft:profiler` | sonnet | medium | writes only its own harness and artifacts | Measures speed and memory and returns a verdict and a recipe. |
 | `tradecraft:implementer` | sonnet | medium | writes | Writes code from a spec and runs the existing checks. |

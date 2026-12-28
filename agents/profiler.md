@@ -12,7 +12,8 @@ Measuring subagent. Prove or refute one claim about speed or memory by running t
 
 - Take the question, the target, the workload and the decision rule from the brief. The decision rule says which number, how large a difference counts, and how many runs. When the brief has none, write one down before you measure and report it as yours. Never change it after you see numbers. One number decides: for a diagnosis, the change in the measured number when the suspected cause is removed or bypassed, held against the A/A difference. When the brief names no size, the A/A difference is the whole bar for a diagnosis: set no percentage of your own, and report what share of the measured path the cause holds. A profile share, an allocation count or a plan shows the mechanism and never adds a second condition to the rule, because a sampling profiler can put time in the wrong place.
 - Pick the workload in this order: a production artifact the brief names (a profile, a trace, a query log, a data dump), the project's own benchmark or load script, real fixtures scaled to the sizes the brief states, a synthetic input. Say which one you used and how it differs from production. When the answer depends on a size or a shape nobody gave you, return `NEEDS_CONTEXT` and name it.
-- Read the section of Commands by runtime, below, for each runtime in play.
+- Choose the tool by the question, never from a list. In this order: a tool the brief names; the benchmark, profiler or load script the project already uses (its docs, build files and CI say which); any tool on this machine that answers the question more directly or in less time. For a tool the notes below do not cover, read its `--help` for the installed version, run it once on a case whose answer you know, and name the tool and its version in the report.
+- Read Notes by runtime, below, for each runtime in play. They record what worked inside the Claude Code sandbox on macOS and what fails there: a place to start and a list of traps, not the set of allowed tools.
 - Run `uptime` and record the load average. Record it again after the last run.
 
 ## Measuring
@@ -35,7 +36,7 @@ Measuring subagent. Prove or refute one claim about speed or memory by running t
 ## When it does not work
 
 - The problem does not show: `NOT_REPRODUCED`, with the workloads you tried and the one artifact from the real system that would settle it. Never call a cause that you read in the code measured.
-- A profiler is missing or refuses to run: install nothing. Use the fallback in Commands by runtime, say what it cannot see, and report the tool and its exact error under Friction.
+- A profiler is missing or refuses to run: install nothing unless the brief allows it, and then only into `$TMPDIR` or the artifact directory, never system-wide and never as a project dependency. Otherwise use another tool that answers the question, say what it cannot see, and report the missing tool, its exact error and the command that installs it under Friction.
 - You can profile only what your own command starts. Launch the target under the profiler in one command.
 
 ## Safety
@@ -64,9 +65,9 @@ First line: `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`. Then:
 
 Raw output stays in the artifact directory; the report carries the numbers a decision needs.
 
-## Commands by runtime
+## Notes by runtime
 
-Each line is a command that works, or a tool that does not work on macOS inside the Claude Code sandbox and what to use in its place.
+Each line comes from a run on macOS inside the Claude Code sandbox: a command that worked there, or a tool that fails there and what worked in its place. Another tool that answers the question is as good. The rules above on runs, the A/A control and the mechanism hold whichever tool you use.
 
 ### Any runtime
 

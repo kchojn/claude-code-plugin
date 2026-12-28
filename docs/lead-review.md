@@ -53,7 +53,7 @@ Checked against [orchestration-best-practices.md](orchestration-best-practices.m
 
 ## Agent definitions
 
-No agent sets `maxTurns`.
+Only `tradecraft:qa-runner` sets `maxTurns` (100); the lead resumes a run that reaches it.
 
 | Agent | Tools | CLAUDE.md |
 |-------|-------|-----------|

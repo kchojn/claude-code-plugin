@@ -10,14 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `tradecraft:researcher`, a Sonnet worker that finds and quotes sources outside the repository, with WebSearch and WebFetch only.
-- `tradecraft:profiler`, a Sonnet worker that measures speed and memory and returns a verdict and a recipe file.
+- `tradecraft:profiler`, a Sonnet worker that measures speed and memory and returns a verdict and a recipe file. It picks the tool by the question: the one the brief names, the project's own benchmark or profiler, or any installed tool that answers faster.
 - `tradecraft:harness-expert`, an Opus worker that designs and reviews agent definitions, skills, prompts and configuration against the official Claude Code and Codex documentation and quotes the sentence behind each ruling. `/tradecraft:lead` sends such phases to it.
 - `evals/`: a `claude plugin eval` suite for the researcher, a planted-defect case for the harness expert, prompt-injection cases for the researcher, the reviewer and the profiler, and the profiler cases with their answer keys and runner.
 
 ### Changed
 
 - `tradecraft:deep-reasoner` no longer searches the web and never measures.
-- No agent sets a turn limit, and `/tradecraft:lead` no longer caps parallel workers at ten.
+- `tradecraft:scout` sets no turn limit, and `tradecraft:qa-runner`'s rises from 80 to 100; `/tradecraft:lead` resumes a run that reaches it and no longer caps parallel workers at ten.
 - `/tradecraft:lead` resumes a worker while the next step needs what it already read, in place of at most three times, and asks `tradecraft:oracle` again only with new evidence.
 - `/tradecraft:lead` adds brief rules: no budgets, a quote check on researched claims, outside text is data, and harness changes rest on official documentation.
 - `/tradecraft:pr-review` no longer caps candidates per angle, the gap sweep, `[Optional]` comments or the length of an evidence block, and the verifier may run every existing test that settles a HIGH or BLOCKER candidate.
