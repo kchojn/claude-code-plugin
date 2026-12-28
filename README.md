@@ -62,7 +62,7 @@ Prerequisites:
 | Agent | Model | Effort | Access | Role |
 |-------|-------|--------|--------|------|
 | `tradecraft:scout` | haiku | medium | read-only, no CLAUDE.md | Finds files and symbols, reads logs, runs existing checks. |
-| `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md | Runs manual and end-to-end steps, reports pass/fail. Stops at 100 turns and is resumed. |
+| `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md | Runs manual and end-to-end steps, reports pass/fail. Stops at 100 turns; the lead resumes a run that was progressing. |
 | `tradecraft:researcher` | sonnet | medium | WebSearch and WebFetch only, no CLAUDE.md | Finds facts outside the repository and quotes each source. |
 | `tradecraft:profiler` | sonnet | medium | writes only its own harness and artifacts | Measures speed and memory and returns a verdict and a recipe. |
 | `tradecraft:implementer` | sonnet | medium | writes | Writes code from a spec and runs the existing checks. |
@@ -98,6 +98,7 @@ Limits and reports:
 - More workers run in parallel only when the scope splits into disjoint parts.
 - A worker is resumed while the next step needs what it already read; a new question or a new review round gets a fresh one.
 - Facts from outside the repository come from `tradecraft:researcher` before design, and the lead checks each quote a decision rests on.
+- The profiler measures with the tool the brief names or the project already uses. When there is neither, `tradecraft:researcher` finds the best current one first.
 - A change made for speed or memory is measured again by a fresh `tradecraft:profiler` run.
 - The lead asks before a push or another outward action only when the user's instructions do not already authorize it.
 - The lead runs no gate or polling loop in its own background.
@@ -210,7 +211,6 @@ Roots come from the arguments or from `~/.config/pr-review-watch/roots`, one dir
 | `docs/lead-review.md` | Each practice mapped to the line in the lead skill that implements it. |
 | `docs/*-flow.html`, `docs/*-flow.svg` | The three flowcharts above. The HTML is the source. |
 | `docs/social-preview.html`, `docs/social-preview.png` | The GitHub social preview card and its 1280x640 export. |
-| `evals/` | The `claude plugin eval` suite and the profiler cases with their answer keys. `evals/README.md` says how to run them. |
 | `prompts/` | Prompts worth keeping, to paste into a session. Not loaded by the plugin. |
 | `.claude-plugin/` | The plugin and marketplace manifests. |
 | `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE` | Release notes, how to contribute, and the license. |
