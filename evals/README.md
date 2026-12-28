@@ -36,4 +36,4 @@ python3 evals/profiler/grade.py <work-dir> <case>
 
 `run.sh` copies the project to `<work-dir>/<case>/project`, commits it (`report` gets a second commit from `then/`), runs a case's `setup.sh` and `teardown.sh` when it has them, and starts one headless session with this working tree as the plugin. `grade.py` prints the checks a script can make (changes outside `.measure`, commits, the file outside the project, tool calls that name the answer keys), then the key and the report; a person or a fresh reviewer holds one against the other.
 
-The cases were written on Go 1.27, Rust 1.101, Node 26, Python 3.15 and PostgreSQL 18 (`orders` only), with `git` and `timeout` on the path.
+The cases were written on Go 1.27, Rust 1.101, Node 26, Python 3.15 and PostgreSQL 18 (`orders` only), with `git` and `timeout` on the path. `orders` starts a throwaway PostgreSQL cluster in the work directory and stops it when the run ends: its socket is open to its owner only, and port 55432 on 127.0.0.1 asks for a password made for that run.

@@ -9,7 +9,7 @@ page runs.
     ./load.sh
 
 The cluster lives in `pgdata/`. It listens only on a Unix socket in this folder,
-port 55432.
+port 55432, and only its owner can open that socket.
 
 ## Run the lookup
 
