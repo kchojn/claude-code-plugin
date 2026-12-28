@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-28
+
 ### Added
 
 - `kchojn:researcher`, a Sonnet worker that finds and quotes sources outside the repository, with WebSearch and WebFetch only.
@@ -254,7 +256,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/pr-review` scores confidence on whether the defect exists, and posts CONFIRMED findings at every severity.
 - High-confidence PLAUSIBLE items appear in the review body, and a gap between what is shown and what is executed rates MEDIUM.
 
-[Unreleased]: https://github.com/kchojn/claude-code-plugin/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/kchojn/claude-code-plugin/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.11.2...v0.12.0
 [0.11.2]: https://github.com/kchojn/claude-code-plugin/compare/v0.11.1...v0.11.2
