@@ -5,7 +5,7 @@ A Claude Code plugin for two groups:
 - People who want long tasks run by cheaper models under one lead.
 - Maintainers who want a PR review that posts only verified defects.
 
-It has three skills (`/tradecraft:lead`, `/tradecraft:pr-review`, `/tradecraft:pr-review-watch`) and six model-routed subagents.
+It has three skills (`/tradecraft:lead`, `/tradecraft:pr-review`, `/tradecraft:pr-review-watch`) and nine model-routed subagents.
 
 Every rule in them traces to a cited source or a recorded run, or is listed as unmeasured in `docs/pr-review-research.md` section 17.
 
@@ -61,18 +61,21 @@ Prerequisites:
 
 | Agent | Model | Effort | Access | Role |
 |-------|-------|--------|--------|------|
-| `tradecraft:scout` | haiku | medium | read-only, no CLAUDE.md, 40 turns | Finds files and symbols, reads logs, runs existing checks. |
-| `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md, 80 turns | Runs manual and end-to-end steps, reports pass/fail. |
+| `tradecraft:scout` | haiku | medium | read-only, no CLAUDE.md | Finds files and symbols, reads logs, runs existing checks. |
+| `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md | Runs manual and end-to-end steps, reports pass/fail. |
+| `tradecraft:researcher` | sonnet | medium | WebSearch and WebFetch only, no CLAUDE.md | Finds facts outside the repository and quotes each source. |
+| `tradecraft:profiler` | sonnet | medium | writes only its own harness and artifacts | Measures speed and memory and returns a verdict and a recipe. |
 | `tradecraft:implementer` | sonnet | medium | writes | Writes code from a spec and runs the existing checks. |
 | `tradecraft:reviewer` | sonnet | medium | read-only, no CLAUDE.md | Finds or verifies defects with `file:line` evidence. |
 | `tradecraft:deep-reasoner` | opus | high | no edits | Designs and debugs by reading code. |
+| `tradecraft:harness-expert` | opus | medium | read-only | Designs and reviews agents, skills, prompts and configuration against the official docs, with the quoted sentence for each ruling. |
 | `tradecraft:oracle` | opus | xhigh | read-only | One decision call. |
 
-`tradecraft:oracle` takes a major design, a question `tradecraft:deep-reasoner` could not settle, or a phase that failed twice.
+`tradecraft:oracle` takes a major design, a question `tradecraft:deep-reasoner` could not settle, or a phase that failed twice. It is asked again only with new evidence.
 
 Models and efforts follow Anthropic's docs for the Claude 5.6 models, with two deliberate steps above the documented starting level: `tradecraft:deep-reasoner` at `high` and `tradecraft:oracle` at `xhigh`, so that each thinks harder than a lead at `medium`. Run the lead session itself on Opus at `medium`; pick Fable with `/model fable` for a lead that runs many agents for hours. `docs/orchestration-best-practices.md` section 3 has the sources, and `docs/pr-review-research.md` section 26 the runs behind the review settings.
 
-Commands never pass `model`; the agent's frontmatter decides. The one exception is `model: opus` to retry a failed implementer phase.
+Commands never pass `model`; the agent's frontmatter decides. The one exception is `model: opus` to retry a failed implementer, researcher or profiler phase.
 
 ## How /tradecraft:lead runs
 
@@ -87,12 +90,15 @@ Work goes one of three ways:
 When a phase fails:
 
 - It retries on the same worker or a stronger one.
-- A second failure goes once to `tradecraft:oracle`. So do the plan for a major architecture, migration, or performance change, and a question `tradecraft:deep-reasoner` could not settle.
+- A second failure goes to `tradecraft:oracle`. So do the plan for a major architecture, migration, or performance change, and a question `tradecraft:deep-reasoner` could not settle.
 - A disputed verdict can go to the Codex companion script when the OpenAI Codex plugin is installed. Codex writes code only when you ask for it.
 
 Limits and reports:
 
-- At most ten workers run in parallel, and a worker is resumed at most three times.
+- More workers run in parallel only when the scope splits into disjoint parts.
+- A worker is resumed while the next step needs what it already read; a new question or a new review round gets a fresh one.
+- Facts from outside the repository come from `tradecraft:researcher` before design, and the lead checks each quote a decision rests on.
+- A change made for speed or memory is measured again by a fresh `tradecraft:profiler` run.
 - The lead asks before a push or another outward action only when the user's instructions do not already authorize it.
 - The lead runs no gate or polling loop in its own background.
 - A worker report opens with `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`.
@@ -109,7 +115,7 @@ Usage:
 /tradecraft:pr-review <PR number, URL, or branch> [--publish] [--deep] [--focus <text>]
 ```
 
-Run it from a local clone of the PR's repository. It adds a detached worktree at the head commit under `$TMPDIR`, with the clone's git hooks off, and gives the workers its absolute path.
+Run it from a local clone of the PR's repository. It adds a detached worktree at the head commit under `$TMPDIR`, with the clone's git hooks off, and gives the workers its absolute path. With the Bash sandbox on, it adds and removes the worktree with the sandbox off, because git cannot write `.git/worktrees` inside it.
 
 - `--publish` posts one GitHub review with the inline comments. Without it the run prints findings and dropped candidates and touches nothing on GitHub.
 - `--deep` forces the high-risk tier.
@@ -142,7 +148,7 @@ One precision-biased verifier tries to disprove each candidate and must cite `fi
 ### What gets posted
 
 - A CONFIRMED finding posts at any severity.
-- A PLAUSIBLE finding posts as `[Optional]` at confidence 70 or more, or at confidence 60 or more when its severity is MEDIUM or higher.
+- A PLAUSIBLE finding posts as `[Optional]` when its severity is MEDIUM or higher, and at LOW when its confidence is 70 or more.
 - From the third round only MEDIUM and above post.
 
 A review runs a test from the PR only when the PR is not from a fork. A branch in the repository can only be pushed by someone the repository gave write access, and the review trusts the repository's writers. A fork PR is code from anyone, and a test run executes it on your machine under your credentials; the verdict then rests on reading, the workers are told `Test runs: not allowed (fork PR)`, the review body says `Tests not run: fork PR.`, and `Residual risk` says `tests not run: fork PR`.
@@ -174,14 +180,14 @@ GitHub keeps an earlier REQUEST_CHANGES from the same account in force after a C
 
 One pass:
 
-1. Finds open, non-draft PRs that requested your review in the last 24 hours.
-2. Skips PRs already reviewed at their head commit and PRs with a result file for that head.
+1. Finds open, non-draft PRs that request your review, however old the request.
+2. Skips PRs already reviewed at their head commit and PRs with a result file for that head, and names the ones that were attempted and have no review.
 3. Finds the local clone under your roots. It never clones.
 4. Runs one `claude -p "/tradecraft:pr-review <url> --publish"` per PR, three at a time, in a background batch.
 
-Each review is capped at 90 minutes and 25 USD. The batch report ends each PR's line with the review's cost, lead turns and minutes. A review that posted nothing shows up as `not posted`; one cut by a cap shows up as `capped` with the reason. Delete its result file to let the next pass try that head again.
+Each review has 90 minutes and no spending cap. A backlog runs most recently updated first, three at a time, and the rest queue. The batch report ends each PR's line with the review's cost and minutes. A review that posted nothing shows up as `not posted` and one cut by the timeout as `capped`; every later pass names it until the author pushes or you delete its result file. An API error with status 401, 403, 429 or 5xx (a failed sign-in, a usage or rate limit, the API itself) pauses the batch: the review it ended and the ones not yet started count as no attempt and run in the next pass.
 
-Run it on a timer with `/loop 15m /tradecraft:pr-review-watch`. A `/loop` expires after seven days and must be started again.
+Run it on a timer with `/loop 15m /tradecraft:pr-review-watch`. A `/loop` expires after 30 days (seven before Claude Code 2.1.330) and must be started again.
 
 Roots come from the arguments or from `~/.config/pr-review-watch/roots`, one directory per line, `~` allowed. That file does not exist until you write it.
 
@@ -198,12 +204,13 @@ Roots come from the arguments or from `~/.config/pr-review-watch/roots`, one dir
 | `skills/lead/SKILL.md` | The `/tradecraft:lead` command. |
 | `skills/pr-review/SKILL.md` | The `/tradecraft:pr-review` command. |
 | `skills/pr-review-watch/SKILL.md` | The `/tradecraft:pr-review-watch` command. |
-| `agents/` | The six subagent definitions. |
+| `agents/` | The nine subagent definitions. |
 | `docs/orchestration-best-practices.md` | Sourced rules behind `/tradecraft:lead` and the agents. |
 | `docs/pr-review-research.md` | What published review systems do, what `/tradecraft:pr-review` adopts, recorded runs. |
 | `docs/lead-review.md` | Each practice mapped to the line in the lead skill that implements it. |
 | `docs/*-flow.html`, `docs/*-flow.svg` | The three flowcharts above. The HTML is the source. |
 | `docs/social-preview.html`, `docs/social-preview.png` | The GitHub social preview card and its 1280x640 export. |
+| `evals/` | The `claude plugin eval` suite and the profiler cases with their answer keys. `evals/README.md` says how to run them. |
 | `prompts/` | Prompts worth keeping, to paste into a session. Not loaded by the plugin. |
 | `.claude-plugin/` | The plugin and marketplace manifests. |
 | `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE` | Release notes, how to contribute, and the license. |
