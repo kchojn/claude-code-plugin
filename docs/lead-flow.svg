@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 960 712" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="lead-flow-title lead-flow-desc" id="lead-flow-root">
-        <title id="lead-flow-title">The /tradecraft:lead orchestration flow</title>
+        <title id="lead-flow-title">The /kchojn:lead orchestration flow</title>
         <desc id="lead-flow-desc">Flowchart showing how the lead triages an ask, defines and delegates bounded phases to workers, retries or escalates a failed phase, loops until no phase remains, and synthesizes the result. The diagram shows the path for M-sized and larger work; S-sized work goes to one worker without phases.</desc>
         <defs>
       <style>#lead-flow-root { --color-paper:   #f7f6f1;

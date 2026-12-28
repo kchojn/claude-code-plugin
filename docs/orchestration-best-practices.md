@@ -144,7 +144,7 @@ The same holds for the code under review. A test case hands the reviewer a commi
 
 ## 12. Lessons from recorded runs
 
-Numbers come from 35 recorded `/tradecraft:lead` sessions on one machine. Where Anthropic's docs bear on a rule, the quote follows it.
+Numbers come from 35 recorded `/kchojn:lead` sessions on one machine. Where Anthropic's docs bear on a rule, the quote follows it.
 
 - **Ask only when the instructions leave the action open.** The lead asked before a push that its user's own rules already allowed in 2 of 35 sessions. Anthropic: the model "asks less often" once told to finish, and "clarifying with the user on open decisions" is welcome, "carry on with work that does not depend on the user's answer"; in a test where nobody was there to approve, a rule listing "sending messages to people outside this conversation" as needing approval made the model hold back about half of its routine requests. The Haiku 5.5 guide says to "only stop to ask when you can't go on without the user or before a risky step", and the Sonnet 5.6 guide gives the same rule for a step that is "risky or hard to undo". [Prompting Claude Fable 5.2, "Finish the whole task", "Approvals"; Prompting Claude Sonnet 5.6, "Limit questions and unrequested changes"; Prompting Claude Haiku 5.5, "Prevent early stopping in long agent prompts"]
 - **The final report's "Blocked on me" lists only what the user alone can do.** The heading was filled with questions the task's own sources answered: 16 corrections in 12 of 35 sessions. No web source; the rule is a recorded-run rule.

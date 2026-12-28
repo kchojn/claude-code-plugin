@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The /tradecraft:pr-review-watch flow</title>
+  <title>The /kchojn:pr-review-watch flow</title>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,12 +60,12 @@
 </head>
 <body>
   <div class="frame">
-    <p class="eyebrow">Flowchart: claude-code-tradecraft</p>
-    <h1>The /tradecraft:pr-review-watch flow</h1>
+    <p class="eyebrow">Flowchart: claude-code-plugin</p>
+    <h1>The /kchojn:pr-review-watch flow</h1>
 
     <div class="diagram-container">
       <svg viewBox="0 0 960 804" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pr-review-watch-flow-title pr-review-watch-flow-desc">
-        <title id="pr-review-watch-flow-title">The /tradecraft:pr-review-watch flow</title>
+        <title id="pr-review-watch-flow-title">The /kchojn:pr-review-watch flow</title>
         <desc id="pr-review-watch-flow-desc">Flowchart showing one watcher pass: take the lock, find open pull requests that request a review, keep the ones not yet handled, run one headless review process per pull request, and report one line each.</desc>
         <defs>
           <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
@@ -113,7 +113,7 @@
         <rect x="224" y="40" width="256" height="48" rx="20" fill="#f7f6f1"/>
         <rect x="224" y="40" width="256" height="48" rx="20" fill="rgba(22,33,43,0.03)" stroke="#5b6773" stroke-width="1"/>
         <text x="352" y="60" fill="#16212b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">A pass starts</text>
-        <text x="352" y="74" fill="#5b6773" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">/loop 15m /tradecraft:pr-review-watch</text>
+        <text x="352" y="74" fill="#5b6773" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">/loop 15m /kchojn:pr-review-watch</text>
 
         <!-- Diamond: Lock free? -->
         <polygon points="352,120 448,164 352,208 256,164" fill="#f7f6f1" stroke="#16212b" stroke-width="1"/>
@@ -151,7 +151,7 @@
         <!-- Rectangle: One claude -p per PR (accent focal) -->
         <rect x="224" y="564" width="256" height="64" rx="6" fill="rgba(15,118,110,0.08)" stroke="#0f766e" stroke-width="1"/>
         <text x="352" y="588" fill="#16212b" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">One claude -p per PR</text>
-        <text x="352" y="604" fill="#5b6773" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">/tradecraft:pr-review &lt;url&gt; --publish</text>
+        <text x="352" y="604" fill="#5b6773" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">/kchojn:pr-review &lt;url&gt; --publish</text>
         <text x="352" y="616" fill="#5b6773" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">3 at once, 90m cap, unsaved</text>
 
         <!-- End oval: One line per PR -->

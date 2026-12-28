@@ -1,6 +1,6 @@
 # PR review research
 
-What the strongest published review systems do to catch real bugs without noise, and which of it `/tradecraft:pr-review` adopts. Each rule cites its source. Vendor numbers are self-reported unless marked otherwise.
+What the strongest published review systems do to catch real bugs without noise, and which of it `/kchojn:pr-review` adopts. Each rule cites its source. Vendor numbers are self-reported unless marked otherwise.
 
 ## 1. Split finding from judging
 
@@ -148,7 +148,7 @@ Adopted in section 13: the paragraph and fix line must stand alone; the fold is 
 
 ## 14. Unattended runs
 
-`/tradecraft:pr-review-watch` runs each review as its own `claude -p` process, from the Claude Code docs on headless mode and scheduled tasks.
+`/kchojn:pr-review-watch` runs each review as its own `claude -p` process, from the Claude Code docs on headless mode and scheduled tasks.
 
 - A prompt that starts with `/skill-name` expands the skill in `-p`; `--bare` would skip custom commands. [Claude Code docs, headless]
 - `--permission-prompts none` denies anything that would prompt instead of hanging; `--disallowedTools` is the hard form of a "never edit" rule; `--strict-mcp-config` skips every configured MCP server, though the built-in `claude-artifacts` server can still load; `--no-session-persistence` keeps the run out of `/resume`. [Claude Code docs, CLI reference and permission modes]
@@ -249,7 +249,7 @@ Not adopted: withholding approval while a check is pending, because a review rar
 
 ## 20. Finders run in the foreground
 
-A headless review on 0.9.0 (`claude -p "/tradecraft:pr-review <url> --publish"`, started by the watcher) ended with the line "Both finders are running", cost about 4 USD, and posted nothing. The result file it left for that head made the watcher skip the PR on the next pass, so the failure also blocked a retry.
+A headless review on 0.9.0 (`claude -p "/kchojn:pr-review <url> --publish"`, started by the watcher) ended with the line "Both finders are running", cost about 4 USD, and posted nothing. The result file it left for that head made the watcher skip the PR on the next pass, so the failure also blocked a retry.
 
 - Claude Code's headless docs say a `claude -p` run "can stay open to wait for background work", but the wait is bounded: background subagents keep the run open "until each one finishes or the 10-minute cap ends the wait", and under `--bare` "Claude can't run background commands or background subagents". They also say a subagent's long command that moves to the background at its timeout lets a run "exit with code 0 before the command finishes". [Claude Code docs, headless, "Background tasks at exit" and "Start faster with bare mode"]
 - The docs therefore do not say the run ends with the turn, and the recorded run did not isolate which of these ended it. A finder in the foreground removes every one of them: the turn cannot end before the finder's report is in it.
@@ -311,7 +311,7 @@ Two gaps showed up when the skills were read against Uber's agent-skill work: a 
 - Agents file a structured report when a tool, flag or doc misbehaves: what the agent tried, what it expected, what happened, what would fix it. One of their fixes was a pull request skill that waited for CI checks on a repository that has none until it timed out. [same post; upstream, not re-measured]
 - A watcher result file (`claude -p --output-format json`) carries `total_cost_usd`, `num_turns` and `duration_ms` at its top level. [measured, 2026-11-25]
 
-Implication: `skills/pr-review/SKILL.md` section 17 and a `Failures` section in `skills/pr-review-watch/SKILL.md` name each failure, how it shows and what to do, and never answer with "retry" alone; a PR with no checks counts as no failed check and the review never waits for one. The watcher's report appends cost, lead turns and minutes to every PR's line, read from the result file with one `jq` command, so a rule change shows its effect on a review's cost. `num_turns` counts only the lead's own turns: 3 turns on a 5.08 USD run, so the number is labeled `lead turns`. [measured, 2026-11-25] When Codex cannot run (no credits), a fresh `tradecraft:reviewer` briefed with the code and not the lead's conclusion gives the second opinion, because the point of the escalation is a reader that has not seen the verdict; a different provider is lost, and `Residual risk` says so. [opinion] A worker report gets a `Friction` field (`docs/orchestration-best-practices.md` section 5), so a tool or doc that misbehaved reaches its owner.
+Implication: `skills/pr-review/SKILL.md` section 17 and a `Failures` section in `skills/pr-review-watch/SKILL.md` name each failure, how it shows and what to do, and never answer with "retry" alone; a PR with no checks counts as no failed check and the review never waits for one. The watcher's report appends cost, lead turns and minutes to every PR's line, read from the result file with one `jq` command, so a rule change shows its effect on a review's cost. `num_turns` counts only the lead's own turns: 3 turns on a 5.08 USD run, so the number is labeled `lead turns`. [measured, 2026-11-25] When Codex cannot run (no credits), a fresh `kchojn:reviewer` briefed with the code and not the lead's conclusion gives the second opinion, because the point of the escalation is a reader that has not seen the verdict; a different provider is lost, and `Residual risk` says so. [opinion] A worker report gets a `Friction` field (`docs/orchestration-best-practices.md` section 5), so a tool or doc that misbehaved reaches its owner.
 
 Superseded: `num_turns` and `duration_ms` describe the last turn of a run with background workers, not the review. The report drops lead turns and takes minutes from the batch's own clock (section 28).
 
@@ -386,7 +386,7 @@ Every setting missed the same bug, `7ff7fcc05088`: a `ValueError` that a caller 
 
 One high-risk dry run on a public Django pull request, once before these edits and once after: 6 findings with 1 HIGH for $2.86, then 8 findings with 3 HIGH for $2.73. `deep-reasoner` ran at `medium` in both. Two of the 8 were already raised on the PR. One run on each side shows that the flow works, not that it finds more. [measured]
 
-Not adopted: moving the watcher's steps into a shell script, because it replaces a working flow and needs its own test against GitHub; `omitClaudeMd` on `deep-reasoner`, because `/tradecraft:lead` needs the project's rules there; splitting the review skill to survive compaction, because no recorded review compacted.
+Not adopted: moving the watcher's steps into a shell script, because it replaces a working flow and needs its own test against GitHub; `omitClaudeMd` on `deep-reasoner`, because `/kchojn:lead` needs the project's rules there; splitting the review skill to survive compaction, because no recorded review compacted.
 
 ## 28. Limits that dropped work, and how a headless result is read
 
