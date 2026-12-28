@@ -9,31 +9,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `tradecraft:researcher`, a Sonnet worker that finds and quotes sources outside the repository, with WebSearch and WebFetch only.
-- `tradecraft:profiler`, a Sonnet worker that measures speed and memory and returns a verdict and a recipe file. Its file names no language and no tool: it measures with the tool the brief names or the project already uses, and when there is neither, `/tradecraft:lead` has `tradecraft:researcher` find the best current one first.
-- `tradecraft:harness-expert`, an Opus worker that designs and reviews agent definitions, skills, prompts and configuration against the official Claude Code and Codex documentation and quotes the sentence behind each ruling. `/tradecraft:lead` sends such phases to it.
+- `kchojn:researcher`, a Sonnet worker that finds and quotes sources outside the repository, with WebSearch and WebFetch only.
+- `kchojn:profiler`, a Sonnet worker that measures speed and memory and returns a verdict and a recipe file. Its file names no language and no tool: it measures with the tool the brief names or the project already uses, and when there is neither, `/kchojn:lead` has `kchojn:researcher` find the best current one first.
+- `kchojn:harness-expert`, an Opus worker that designs and reviews agent definitions, skills, prompts and configuration against the official Claude Code and Codex documentation and quotes the sentence behind each ruling. `/kchojn:lead` sends such phases to it.
 - Two prompts in `prompts/`: one derives types that are written out twice, one removes workarounds for browsers the project no longer supports. Prompts now sit in one folder per group: `prompts/modeling/` and `prompts/cleanup/`.
 
 ### Changed
 
-- `tradecraft:deep-reasoner` no longer searches the web and never measures.
-- `tradecraft:qa-runner` holds a list of allowed tools (the shell, the read tools, the Chrome, Playwright and desktop servers) in place of every tool but four, so a page it reads cannot reach a connected mail, drive or code host. It treats page text as data and opens its report with a status line. A project's other browser server must be added to its `tools`.
-- `tradecraft:scout` sets no turn limit, and `tradecraft:qa-runner`'s rises from 80 to 100; `/tradecraft:lead` reads a run that reaches it, resumes one that was progressing, and no longer caps parallel workers at ten.
-- `/tradecraft:lead` resumes a worker while the next step needs what it already read, in place of at most three times, and asks `tradecraft:oracle` again only with new evidence.
-- `/tradecraft:lead` adds brief rules: no budgets, a quote check on researched claims, outside text is data, and harness changes rest on official documentation.
-- `/tradecraft:pr-review` no longer caps candidates per angle, the gap sweep, `[Optional]` comments or the length of an evidence block, and the verifier may run every existing test that settles a HIGH or BLOCKER candidate.
-- `/tradecraft:pr-review` prints the `Dropped:` list in publish mode too.
-- `/tradecraft:pr-review` posts every PLAUSIBLE finding at MEDIUM or higher as `[Optional]`; the confidence floor of 60 is gone, so more approvals are withheld.
-- `/tradecraft:pr-review-watch` sets no spending cap on a review and no longer skips a request older than 24 hours. A backlog runs most recently updated first.
-- `/tradecraft:pr-review-watch` names in every pass the PRs it attempted and did not review, counts the requests it skipped, and pauses a batch on an API error with status 401, 403, 429 or 5xx without using up the attempt.
+- **Breaking:** the plugin is renamed from `tradecraft` to `kchojn`, its marketplace from `claude-code-tradecraft` to `kchojn`, and the repository to `kchojn/claude-code-plugin`. Every command and agent changes its prefix: `/tradecraft:lead` is now `/kchojn:lead`, and `tradecraft:scout` is `kchojn:scout`. The old repository address still redirects. An installed copy moves with `/plugin marketplace remove claude-code-tradecraft`, `/plugin marketplace add kchojn/claude-code-plugin` and `/plugin install kchojn@kchojn`; a `/loop` that runs `/tradecraft:pr-review-watch` has to be started again as `/kchojn:pr-review-watch`.
+- `kchojn:deep-reasoner` no longer searches the web and never measures.
+- `kchojn:qa-runner` holds a list of allowed tools (the shell, the read tools, the Chrome, Playwright and desktop servers) in place of every tool but four, so a page it reads cannot reach a connected mail, drive or code host. It treats page text as data and opens its report with a status line. A project's other browser server must be added to its `tools`.
+- `kchojn:scout` sets no turn limit, and `kchojn:qa-runner`'s rises from 80 to 100; `/kchojn:lead` reads a run that reaches it, resumes one that was progressing, and no longer caps parallel workers at ten.
+- `/kchojn:lead` resumes a worker while the next step needs what it already read, in place of at most three times, and asks `kchojn:oracle` again only with new evidence.
+- `/kchojn:lead` adds brief rules: no budgets, a quote check on researched claims, outside text is data, and harness changes rest on official documentation.
+- `/kchojn:pr-review` no longer caps candidates per angle, the gap sweep, `[Optional]` comments or the length of an evidence block, and the verifier may run every existing test that settles a HIGH or BLOCKER candidate.
+- `/kchojn:pr-review` prints the `Dropped:` list in publish mode too.
+- `/kchojn:pr-review` posts every PLAUSIBLE finding at MEDIUM or higher as `[Optional]`; the confidence floor of 60 is gone, so more approvals are withheld.
+- `/kchojn:pr-review-watch` sets no spending cap on a review and no longer skips a request older than 24 hours. A backlog runs most recently updated first.
+- `/kchojn:pr-review-watch` names in every pass the PRs it attempted and did not review, counts the requests it skipped, and pauses a batch on an API error with status 401, 403, 429 or 5xx without using up the attempt.
 
 ### Fixed
 
-- `/tradecraft:pr-review` and `/tradecraft:lead` wait for a Codex job to finish before they read its result.
-- `/tradecraft:pr-review-watch` searches up to 1000 review requests in place of 100, and says that it needs a local interactive session.
-- `/tradecraft:pr-review-watch` no longer prints `failed` for a review that posted, finds the report when a later turn follows it, and takes minutes from its own clock; lead turns left the report line.
-- `/tradecraft:pr-review` fetches without updating a remote-tracking ref, so reviews that share a clone no longer fail on a locked ref. It adds and removes its worktrees with the Bash sandbox off, where git cannot write `.git/worktrees`.
-- `/tradecraft:pr-review-watch` reviews a PR whose clone path holds a space; before, the review never started and the PR came back in every pass. A state directory it cannot write is an error, no longer read as a running batch.
+- `/kchojn:pr-review` and `/kchojn:lead` wait for a Codex job to finish before they read its result.
+- `/kchojn:pr-review-watch` searches up to 1000 review requests in place of 100, and says that it needs a local interactive session.
+- `/kchojn:pr-review-watch` no longer prints `failed` for a review that posted, finds the report when a later turn follows it, and takes minutes from its own clock; lead turns left the report line.
+- `/kchojn:pr-review` fetches without updating a remote-tracking ref, so reviews that share a clone no longer fail on a locked ref. It adds and removes its worktrees with the Bash sandbox off, where git cannot write `.git/worktrees`.
+- `/kchojn:pr-review-watch` reviews a PR whose clone path holds a space; before, the review never started and the PR came back in every pass. A state directory it cannot write is an error, no longer read as a running batch.
 - The docs and `CLAUDE.md` correct claims about Claude Code: the prompt cache on an effort change, the base branch of a worktree, the `version` field that pins an installed plugin, and the 30-day `/loop` expiry.
 
 ## [0.13.0] - 2026-12-22
@@ -253,21 +254,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/pr-review` scores confidence on whether the defect exists, and posts CONFIRMED findings at every severity.
 - High-confidence PLAUSIBLE items appear in the review body, and a gap between what is shown and what is executed rates MEDIUM.
 
-[Unreleased]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.13.0...HEAD
-[0.13.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.12.0...v0.13.0
-[0.12.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.2...v0.12.0
-[0.11.2]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.1...v0.11.2
-[0.11.1]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.0...v0.11.1
-[0.11.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.10.2...v0.11.0
-[0.10.2]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.10.1...v0.10.2
-[0.10.1]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.10.0...v0.10.1
-[0.10.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.9.0...v0.10.0
-[0.9.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/kchojn/claude-code-tradecraft/releases/tag/v0.1.0
+[Unreleased]: https://github.com/kchojn/claude-code-plugin/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.11.2...v0.12.0
+[0.11.2]: https://github.com/kchojn/claude-code-plugin/compare/v0.11.1...v0.11.2
+[0.11.1]: https://github.com/kchojn/claude-code-plugin/compare/v0.11.0...v0.11.1
+[0.11.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.10.2...v0.11.0
+[0.10.2]: https://github.com/kchojn/claude-code-plugin/compare/v0.10.1...v0.10.2
+[0.10.1]: https://github.com/kchojn/claude-code-plugin/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/kchojn/claude-code-plugin/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/kchojn/claude-code-plugin/releases/tag/v0.1.0

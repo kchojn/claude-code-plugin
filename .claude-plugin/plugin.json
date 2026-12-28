@@ -1,13 +1,13 @@
 {
-  "name": "tradecraft",
+  "name": "kchojn",
   "description": "A delegation-first lead, a two-stage PR review, a review watcher, and nine model-routed subagents for Claude Code.",
   "version": "0.13.0",
   "author": {
     "name": "Karol Chojnowski",
     "url": "https://github.com/kchojn"
   },
-  "homepage": "https://github.com/kchojn/claude-code-tradecraft",
-  "repository": "https://github.com/kchojn/claude-code-tradecraft",
+  "homepage": "https://github.com/kchojn/claude-code-plugin",
+  "repository": "https://github.com/kchojn/claude-code-plugin",
   "license": "MIT",
   "keywords": ["claude-code", "subagents", "orchestration", "delegation", "code-review", "pull-requests"]
 }

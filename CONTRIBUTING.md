@@ -6,12 +6,12 @@ not catch a misspelled agent field. Frontmatter fields and the way the pieces fi
 
 ## Development loop
 
-1. Clone the repo: `git clone https://github.com/kchojn/claude-code-tradecraft`.
+1. Clone the repo: `git clone https://github.com/kchojn/claude-code-plugin`.
 2. Edit a file under `skills/`, `agents/`, or `docs/`.
 3. Start Claude Code with the clone loaded as a plugin: `claude --plugin-dir /path/to/clone`.
-4. Run the skill for real: `/tradecraft:lead <task>`, `/tradecraft:pr-review <pr>`, or `/tradecraft:pr-review-watch`.
+4. Run the skill for real: `/kchojn:lead <task>`, `/kchojn:pr-review <pr>`, or `/kchojn:pr-review-watch`.
 
-The only test is a real run. `/tradecraft:pr-review <pr>` is a dry run by default: it prints findings and dropped
+The only test is a real run. `/kchojn:pr-review <pr>` is a dry run by default: it prints findings and dropped
 candidates and touches nothing on GitHub.
 
 ## Rules for a change

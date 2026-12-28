@@ -1,28 +1,28 @@
-# claude-code-tradecraft
+# claude-code-plugin
 
 A Claude Code plugin for two groups:
 
 - People who want long tasks run by cheaper models under one lead.
 - Maintainers who want a PR review that posts only verified defects.
 
-It has three skills (`/tradecraft:lead`, `/tradecraft:pr-review`, `/tradecraft:pr-review-watch`) and nine model-routed subagents.
+It has three skills (`/kchojn:lead`, `/kchojn:pr-review`, `/kchojn:pr-review-watch`) and nine model-routed subagents.
 
 Every rule in them traces to a cited source or a recorded run, or is listed as unmeasured in `docs/pr-review-research.md` section 17.
 
 ## Install
 
 ```
-/plugin install tradecraft --marketplace kchojn/claude-code-tradecraft
+/plugin install kchojn --marketplace kchojn/claude-code-plugin
 ```
 
 The two-step form works on older versions of Claude Code:
 
 ```
-/plugin marketplace add kchojn/claude-code-tradecraft
-/plugin install tradecraft@claude-code-tradecraft
+/plugin marketplace add kchojn/claude-code-plugin
+/plugin install kchojn@kchojn
 ```
 
-Update with `/plugin update tradecraft@claude-code-tradecraft`. Remove with `/plugin uninstall tradecraft@claude-code-tradecraft`.
+Update with `/plugin update kchojn@kchojn`. Remove with `/plugin uninstall kchojn@kchojn`.
 
 Prerequisites:
 
@@ -36,50 +36,50 @@ Prerequisites:
 1. Dry-run a review from a local clone of the PR's repository. It prints findings and touches nothing on GitHub:
 
    ```
-   /tradecraft:pr-review <PR>
+   /kchojn:pr-review <PR>
    ```
 
 2. Hand a task to the lead. It splits the task into phases and delegates each to a worker:
 
    ```
-   /tradecraft:lead <task>
+   /kchojn:lead <task>
    ```
 
 3. Review PRs on a timer. Each pass publishes a review on every PR that requested your review, and needs your clone roots first (see the watcher section below):
 
    ```
-   /loop 15m /tradecraft:pr-review-watch
+   /loop 15m /kchojn:pr-review-watch
    ```
 
 ## What you get
 
 | Command | What it does |
 |---------|--------------|
-| `/tradecraft:lead <task>` | Runs a task as bounded phases, delegating each to a worker on the cheapest model that can do it. |
-| `/tradecraft:pr-review <PR>` | Reviews a PR with finders and a verifier. Dry run by default. |
-| `/tradecraft:pr-review-watch [clone root]...` | One pass of a watcher that reviews PRs that requested your review. |
+| `/kchojn:lead <task>` | Runs a task as bounded phases, delegating each to a worker on the cheapest model that can do it. |
+| `/kchojn:pr-review <PR>` | Reviews a PR with finders and a verifier. Dry run by default. |
+| `/kchojn:pr-review-watch [clone root]...` | One pass of a watcher that reviews PRs that requested your review. |
 
 | Agent | Model | Effort | Access | Role |
 |-------|-------|--------|--------|------|
-| `tradecraft:scout` | haiku | medium | read-only, no CLAUDE.md | Finds files and symbols, reads logs, runs existing checks. |
-| `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md | Runs manual and end-to-end steps, reports pass/fail. Stops at 100 turns; the lead resumes a run that was progressing. |
-| `tradecraft:researcher` | sonnet | medium | WebSearch and WebFetch only, no CLAUDE.md | Finds facts outside the repository and quotes each source. |
-| `tradecraft:profiler` | sonnet | medium | writes only its own harness and artifacts | Measures speed and memory and returns a verdict and a recipe. |
-| `tradecraft:implementer` | sonnet | medium | writes | Writes code from a spec and runs the existing checks. |
-| `tradecraft:reviewer` | sonnet | medium | read-only, no CLAUDE.md | Finds or verifies defects with `file:line` evidence. |
-| `tradecraft:deep-reasoner` | opus | high | no edits | Designs and debugs by reading code. |
-| `tradecraft:harness-expert` | opus | medium | read-only | Designs and reviews agents, skills, prompts and configuration against the official docs, with the quoted sentence for each ruling. |
-| `tradecraft:oracle` | opus | xhigh | read-only | One decision call. |
+| `kchojn:scout` | haiku | medium | read-only, no CLAUDE.md | Finds files and symbols, reads logs, runs existing checks. |
+| `kchojn:qa-runner` | haiku | high | no edits, no CLAUDE.md | Runs manual and end-to-end steps, reports pass/fail. Stops at 100 turns; the lead resumes a run that was progressing. |
+| `kchojn:researcher` | sonnet | medium | WebSearch and WebFetch only, no CLAUDE.md | Finds facts outside the repository and quotes each source. |
+| `kchojn:profiler` | sonnet | medium | writes only its own harness and artifacts | Measures speed and memory and returns a verdict and a recipe. |
+| `kchojn:implementer` | sonnet | medium | writes | Writes code from a spec and runs the existing checks. |
+| `kchojn:reviewer` | sonnet | medium | read-only, no CLAUDE.md | Finds or verifies defects with `file:line` evidence. |
+| `kchojn:deep-reasoner` | opus | high | no edits | Designs and debugs by reading code. |
+| `kchojn:harness-expert` | opus | medium | read-only | Designs and reviews agents, skills, prompts and configuration against the official docs, with the quoted sentence for each ruling. |
+| `kchojn:oracle` | opus | xhigh | read-only | One decision call. |
 
-`tradecraft:oracle` takes a major design, a question `tradecraft:deep-reasoner` could not settle, or a phase that failed twice. It is asked again only with new evidence.
+`kchojn:oracle` takes a major design, a question `kchojn:deep-reasoner` could not settle, or a phase that failed twice. It is asked again only with new evidence.
 
-Models and efforts follow Anthropic's docs for the Claude 5.6 models, with two deliberate steps above the documented starting level: `tradecraft:deep-reasoner` at `high` and `tradecraft:oracle` at `xhigh`, so that each thinks harder than a lead at `medium`. Run the lead session itself on Opus at `medium`; pick Fable with `/model fable` for a lead that runs many agents for hours. `docs/orchestration-best-practices.md` section 3 has the sources, and `docs/pr-review-research.md` section 26 the runs behind the review settings.
+Models and efforts follow Anthropic's docs for the Claude 5.6 models, with two deliberate steps above the documented starting level: `kchojn:deep-reasoner` at `high` and `kchojn:oracle` at `xhigh`, so that each thinks harder than a lead at `medium`. Run the lead session itself on Opus at `medium`; pick Fable with `/model fable` for a lead that runs many agents for hours. `docs/orchestration-best-practices.md` section 3 has the sources, and `docs/pr-review-research.md` section 26 the runs behind the review settings.
 
 Commands never pass `model`; the agent's frontmatter decides. The one exception is `model: opus` to retry a failed implementer, researcher or profiler phase.
 
-## How /tradecraft:lead runs
+## How /kchojn:lead runs
 
-![The /tradecraft:lead orchestration flow](docs/lead-flow.svg)
+![The /kchojn:lead orchestration flow](docs/lead-flow.svg)
 
 Work goes one of three ways:
 
@@ -90,30 +90,30 @@ Work goes one of three ways:
 When a phase fails:
 
 - It retries on the same worker or a stronger one.
-- A second failure goes to `tradecraft:oracle`. So do the plan for a major architecture, migration, or performance change, and a question `tradecraft:deep-reasoner` could not settle.
+- A second failure goes to `kchojn:oracle`. So do the plan for a major architecture, migration, or performance change, and a question `kchojn:deep-reasoner` could not settle.
 - A disputed verdict can go to the Codex companion script when the OpenAI Codex plugin is installed. Codex writes code only when you ask for it.
 
 Limits and reports:
 
 - More workers run in parallel only when the scope splits into disjoint parts.
 - A worker is resumed while the next step needs what it already read; a new question or a new review round gets a fresh one.
-- Facts from outside the repository come from `tradecraft:researcher` before design, and the lead checks each quote a decision rests on.
-- The profiler measures with the tool the brief names or the project already uses. When there is neither, `tradecraft:researcher` finds the best current one first.
-- A change made for speed or memory is measured again by a fresh `tradecraft:profiler` run.
+- Facts from outside the repository come from `kchojn:researcher` before design, and the lead checks each quote a decision rests on.
+- The profiler measures with the tool the brief names or the project already uses. When there is neither, `kchojn:researcher` finds the best current one first.
+- A change made for speed or memory is measured again by a fresh `kchojn:profiler` run.
 - The lead asks before a push or another outward action only when the user's instructions do not already authorize it.
 - The lead runs no gate or polling loop in its own background.
 - A worker report opens with `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT`, or `BLOCKED`.
 - A worker report has a Friction field for a tool, flag or doc that did not behave as documented; the lead lists each one under Found.
 - The final synthesis ends with Blocked on me, which lists only what the user alone can do, then Changed and Found.
 
-## How /tradecraft:pr-review runs
+## How /kchojn:pr-review runs
 
-![The /tradecraft:pr-review flow](docs/pr-review-flow.svg)
+![The /kchojn:pr-review flow](docs/pr-review-flow.svg)
 
 Usage:
 
 ```
-/tradecraft:pr-review <PR number, URL, or branch> [--publish] [--deep] [--focus <text>]
+/kchojn:pr-review <PR number, URL, or branch> [--publish] [--deep] [--focus <text>]
 ```
 
 Run it from a local clone of the PR's repository. It adds a detached worktree at the head commit under `$TMPDIR`, with the clone's git hooks off, and gives the workers its absolute path. With the Bash sandbox on, it adds and removes the worktree with the sandbox off, because git cannot write `.git/worktrees` inside it.
@@ -125,8 +125,8 @@ Run it from a local clone of the PR's repository. It adds a detached worktree at
 Headless, the same command runs under `claude -p`. The watcher starts its reviews this way:
 
 ```sh
-CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/tradecraft:pr-review <url>"
-CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/tradecraft:pr-review <url> --publish"
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/kchojn:pr-review <url>"
+CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 claude -p "/kchojn:pr-review <url> --publish"
 ```
 
 The variable matters: finders and the verifier run as background subagents, and without it `claude -p` stops them after ten minutes of idle waiting and exits with nothing posted. Put a `timeout` around the run, as the watcher does.
@@ -139,7 +139,7 @@ The lead sorts the PR into a tier:
 |------|-------------|
 | Trivial | The lead. |
 | Normal | One recall-biased finder. |
-| High-risk | Two finders, the second reading the files in reverse order, and one verifier on `tradecraft:deep-reasoner`. |
+| High-risk | Two finders, the second reading the files in reverse order, and one verifier on `kchojn:deep-reasoner`. |
 | Large | One finder per subsystem. |
 
 The verifier starts only when every finder has reported.
@@ -175,20 +175,20 @@ An APPROVE turns into COMMENT, with a one-line reason, when any of these holds:
 
 GitHub keeps an earlier REQUEST_CHANGES from the same account in force after a COMMENT or a push. When a re-review ends in COMMENT, the command dismisses its own change request before it posts, unless an earlier finding at MEDIUM or above is still open or an `[Optional]` finding is HIGH or BLOCKER. When it keeps the change request, or GitHub refuses the dismissal, the review body opens with `Change request from <sha> still stands: <reason>.`
 
-## How /tradecraft:pr-review-watch runs
+## How /kchojn:pr-review-watch runs
 
-![The /tradecraft:pr-review-watch flow](docs/pr-review-watch-flow.svg)
+![The /kchojn:pr-review-watch flow](docs/pr-review-watch-flow.svg)
 
 One pass:
 
 1. Finds open, non-draft PRs that request your review, however old the request.
 2. Skips PRs already reviewed at their head commit and PRs with a result file for that head, and names the ones that were attempted and have no review.
 3. Finds the local clone under your roots. It never clones.
-4. Runs one `claude -p "/tradecraft:pr-review <url> --publish"` per PR, three at a time, in a background batch.
+4. Runs one `claude -p "/kchojn:pr-review <url> --publish"` per PR, three at a time, in a background batch.
 
 Each review has 90 minutes and no spending cap. A backlog runs most recently updated first, three at a time, and the rest queue. The batch report ends each PR's line with the review's cost and minutes. A review that posted nothing shows up as `not posted` and one cut by the timeout as `capped`; every later pass names it until the author pushes or you delete its result file. An API error with status 401, 403, 429 or 5xx (a failed sign-in, a usage or rate limit, the API itself) pauses the batch: the review it ended and the ones not yet started count as no attempt and run in the next pass.
 
-Run it on a timer with `/loop 15m /tradecraft:pr-review-watch`. A `/loop` expires after 30 days (seven before Claude Code 2.1.330) and must be started again.
+Run it on a timer with `/loop 15m /kchojn:pr-review-watch`. A `/loop` expires after 30 days (seven before Claude Code 2.1.330) and must be started again.
 
 Roots come from the arguments or from `~/.config/pr-review-watch/roots`, one directory per line, `~` allowed. That file does not exist until you write it.
 
@@ -202,12 +202,12 @@ Roots come from the arguments or from `~/.config/pr-review-watch/roots`, one dir
 
 | Path | Contents |
 |------|----------|
-| `skills/lead/SKILL.md` | The `/tradecraft:lead` command. |
-| `skills/pr-review/SKILL.md` | The `/tradecraft:pr-review` command. |
-| `skills/pr-review-watch/SKILL.md` | The `/tradecraft:pr-review-watch` command. |
+| `skills/lead/SKILL.md` | The `/kchojn:lead` command. |
+| `skills/pr-review/SKILL.md` | The `/kchojn:pr-review` command. |
+| `skills/pr-review-watch/SKILL.md` | The `/kchojn:pr-review-watch` command. |
 | `agents/` | The nine subagent definitions. |
-| `docs/orchestration-best-practices.md` | Sourced rules behind `/tradecraft:lead` and the agents. |
-| `docs/pr-review-research.md` | What published review systems do, what `/tradecraft:pr-review` adopts, recorded runs. |
+| `docs/orchestration-best-practices.md` | Sourced rules behind `/kchojn:lead` and the agents. |
+| `docs/pr-review-research.md` | What published review systems do, what `/kchojn:pr-review` adopts, recorded runs. |
 | `docs/lead-review.md` | Each practice mapped to the line in the lead skill that implements it. |
 | `docs/*-flow.html`, `docs/*-flow.svg` | The three flowcharts above. The HTML is the source. |
 | `docs/social-preview.html`, `docs/social-preview.png` | The GitHub social preview card and its 1280x640 export. |

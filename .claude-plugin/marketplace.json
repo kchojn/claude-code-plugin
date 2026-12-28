@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "claude-code-tradecraft",
+  "name": "kchojn",
   "description": "Claude Code plugin: a delegation-first lead, a two-stage PR review, a review watcher, and nine model-routed subagents.",
   "owner": {
     "name": "Karol Chojnowski",
@@ -8,15 +8,15 @@
   },
   "plugins": [
     {
-      "name": "tradecraft",
+      "name": "kchojn",
       "source": "./",
       "description": "A delegation-first lead, a two-stage PR review, a review watcher, and nine model-routed subagents for Claude Code.",
       "author": {
         "name": "Karol Chojnowski",
         "url": "https://github.com/kchojn"
       },
-      "homepage": "https://github.com/kchojn/claude-code-tradecraft",
-      "repository": "https://github.com/kchojn/claude-code-tradecraft",
+      "homepage": "https://github.com/kchojn/claude-code-plugin",
+      "repository": "https://github.com/kchojn/claude-code-plugin",
       "license": "MIT",
       "keywords": [
         "claude-code",
@@ -27,5 +27,8 @@
         "pull-requests"
       ]
     }
-  ]
+  ],
+  "renames": {
+    "tradecraft": "kchojn"
+  }
 }

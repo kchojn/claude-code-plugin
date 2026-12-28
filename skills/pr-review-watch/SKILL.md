@@ -1,12 +1,12 @@
 ---
-description: One pass of the review watcher; finds open PRs that request your review and runs /tradecraft:pr-review --publish on each in its own headless session. Run it on a timer with /loop.
+description: One pass of the review watcher; finds open PRs that request your review and runs /kchojn:pr-review --publish on each in its own headless session. Run it on a timer with /loop.
 argument-hint: [clone root dir]...
 ---
 
 Run one pass of the review watcher. Start it with:
 
 ```
-/loop 15m /tradecraft:pr-review-watch
+/loop 15m /kchojn:pr-review-watch
 ```
 
 The clone roots are the directories that hold your local clones; a clone is a direct child of one of them. `$ARGUMENTS` lists them; when it is empty, read them from `~/.config/pr-review-watch/roots`, one directory per line, `~` allowed. When neither gives a root, print `no clone roots: pass directories or write ~/.config/pr-review-watch/roots` and end the pass; do nothing else.
@@ -66,7 +66,7 @@ printf '%s\0%s\0%s\0' <clone> <url> <owner>/<repo>/<number>-<head7> ... | xargs 
   [ -e $state/paused ] && exit 0
   mkdir -p "$(dirname "$out")"; start=$(date +%s)
   { cd "${0}" && CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1 timeout -k 30s 90m \
-    claude -p "/tradecraft:pr-review ${1} --publish" \
+    claude -p "/kchojn:pr-review ${1} --publish" \
     --permission-mode auto --permission-prompts none \
     --disallowedTools "Edit,Write,NotebookEdit,Bash(git commit *),Bash(git push *),Bash(gh pr merge *)" \
     --strict-mcp-config --no-session-persistence --output-format json; } > "$out.json" 2> "$out.err"

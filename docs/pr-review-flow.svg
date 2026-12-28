@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 960 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pr-review-flow-title pr-review-flow-desc" id="pr-review-flow-root">
-        <title id="pr-review-flow-title">The /tradecraft:pr-review flow</title>
+        <title id="pr-review-flow-title">The /kchojn:pr-review flow</title>
         <desc id="pr-review-flow-desc">Flowchart showing how the review lead resolves a pull request, triages it, sends a recall-biased finder and a precision-biased verifier over it, gates the findings, and either prints a dry-run report or publishes one GitHub review.</desc>
         <defs>
       <style>#pr-review-flow-root { --color-paper:   #f7f6f1;
