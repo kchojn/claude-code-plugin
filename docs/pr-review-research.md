@@ -4,13 +4,14 @@ What the strongest published review systems do to catch real bugs without noise,
 
 ## 1. Split finding from judging
 
-- Claude Code's built-in `/code-review` runs independent finder "angles", each returning candidates with a file, line, summary, and concrete failure scenario, then one verifier per candidate. Its prompt states the reason: "finders that silently drop half-believed candidates bypass the verify step and are the dominant cause of misses." [Claude Code binary, code-review recipe]
+- Claude Code's managed Code Review finds, verifies, ranks, then posts: "several agents examine the diff and the surrounding code in parallel", then "a verification step checks the candidate findings against the code and filters out false positives". `/code-review` is its local form, which in a terminal session runs as a background subagent. [Claude Code docs, code review; review a diff locally]
+- The recipe of the built-in `/code-review` in the 2.1.299 binary, not re-verified on 2.1.358, runs independent finder "angles", each returning candidates with a file, line, summary, and concrete failure scenario, then one verifier per candidate. Its prompt states the reason: "finders that silently drop half-believed candidates bypass the verify step and are the dominant cause of misses." [Claude Code binary, code-review recipe]
 - Cursor's first Bugbot ran eight passes over the diff, bucketed similar bugs, took a majority vote, then ran "a validator model to catch false positives". Later, a cautious agent "was too cautious", so they moved to aggressive prompts behind the validator. Resolution rate went from 52% to over 70%. [Building Bugbot]
-- Anthropic's plugin runs five Sonnet reviewers in parallel, then one scorer per issue, and posts only issues scoring at least 80 out of 100. [claude-plugins-official code-review]
+- Anthropic's plugin launches 4 review agents in parallel (two Sonnet for `CLAUDE.md` compliance, two Opus for bugs), then validation subagents for the issues, and drops what was not validated. It has no score; an earlier version scored each issue 0 to 100. [claude-plugins-official code-review]
 - Uber's uReview stages are generate, filter, validate, dedupe. A second prompt scores confidence with thresholds per category. 75% of comments were rated useful. [uReview]
 - Ellipsis attaches evidence links to each candidate and runs a hallucination check against that evidence. [How we built Ellipsis]
 
-Adopted: section 5 (recall-biased finder, every candidate with a failure scenario passes through) and section 6 (one precision-biased verifier that must cite `file:line` evidence). High-risk PRs get a second finder that reads the files in reverse order, after Bugbot's "different ordering of the diff" trick.
+Adopted: section 5 (recall-biased finder, every candidate with a failure scenario passes through) and section 6 (one precision-biased verifier that must cite `file:line` evidence). High-risk PRs get a second finder, in line with the managed review, where "several agents" work "in parallel". It reads the files in reverse order, after Bugbot's "different ordering of the diff" trick, a supplementary third-party source. [Claude Code docs, code review; Building Bugbot]
 
 ## 2. Precision over recall for anything published
 
@@ -18,11 +19,11 @@ Adopted: section 5 (recall-biased finder, every candidate with a failure scenari
 - Greptile audited its comments: 19% good, 2% wrong, 79% nits. Prompting against nits also cut critical comments, and an LLM judge scoring 1 to 10 was "nearly random". What worked was blocking comments similar to three or more previously downvoted ones; address rate went from 19% to over 55%. [Make LLMs shut up]
 - Qodo: exclusion lists failed; a single positive instruction, "only give suggestions that address major problems and bugs", with an empty list allowed, raised acceptance 50%. [Less is more]
 - Google AutoCommenter: 80% of candidate comments landed on unmodified lines; restricting to changed lines cut the share of files commented from 6% to 1.3%. Suppressing 17 non-actionable categories raised the useful ratio from 54% to 66%. [AutoCommenter, arXiv 2405.13565]
-- Anthropic cloud review reports under 1% of findings marked incorrect, and tunes nits with a cap of five per review. [Claude Code review docs]
+- Claude Code's managed review lets a repository cap nits; its example `REVIEW.md` caps nits at five ("Report at most five Nits per review."). [Claude Code docs, customize code review]
 
 Adopted: section 1 opens with the positive bar ("problems a maintainer would fix") and allows an empty list; the never-report list follows. Section 7 caps LOW findings at five. Section 6 gates publication at CONFIRMED with confidence 80, or PLAUSIBLE at HIGH or BLOCKER with confidence 70. Section 9 dedupes against earlier comments; angle H skips complaints the author already answered as intentional.
 
-Superseded: the gate in `skills/pr-review/SKILL.md` section 6 posts CONFIRMED at any severity, and PLAUSIBLE as `[Optional]` inline when confidence is at least 70, or at least 60 when severity is MEDIUM or higher.
+Superseded: the gate in `skills/pr-review/SKILL.md` section 6 posts CONFIRMED at any severity, and PLAUSIBLE as `[Optional]` inline at MEDIUM or higher, or at LOW with confidence at least 70 (section 28).
 
 ## 3. The bar for a finding
 
@@ -36,8 +37,9 @@ Adopted: section 1, including the security exclusions and the pre-existing BLOCK
 
 ## 4. What to look at
 
-- Claude Code's angles: line-by-line with the enclosing function in scope; removed-behavior auditor ("name the invariant it enforced, then search the new code for where that invariant is re-established"); cross-file tracer over callers and callees; language pitfalls; wrapper and proxy correctness; reuse, simplification, efficiency, altitude (root cause versus symptom, "special cases layered on shared infrastructure are a sign the fix isn't deep enough"), and conventions ("only flag a violation when you can quote the exact rule and the exact line"). Higher effort adds a gap sweep by "a fresh reviewer who has the verified list" focused on moved code that dropped a guard, flipped defaults, lock-scope changes, and setup/teardown asymmetry. [Claude Code binary, code-review recipe]
-- Anthropic's plugin adds git blame and history, prior PR comments on the same files, and guidance in code comments as separate reviewers. [claude-plugins-official code-review]
+- Claude Code's managed review reads "the diff and the surrounding code, without building or running your code". [Claude Code docs, code review]
+- The angles in the 2.1.299 binary, not re-verified on 2.1.358: line-by-line with the enclosing function in scope; removed-behavior auditor ("name the invariant it enforced, then search the new code for where that invariant is re-established"); cross-file tracer over callers and callees; language pitfalls; wrapper and proxy correctness; reuse, simplification, efficiency, altitude (root cause versus symptom, "special cases layered on shared infrastructure are a sign the fix isn't deep enough"), and conventions ("only flag a violation when you can quote the exact rule and the exact line"). Higher effort adds a gap sweep by "a fresh reviewer who has the verified list" focused on moved code that dropped a guard, flipped defaults, lock-scope changes, and setup/teardown asymmetry. [Claude Code binary, code-review recipe]
+- An earlier version of Anthropic's plugin added git blame and history, prior PR comments on the same files, and guidance in code comments as separate reviewers. [claude-plugins-official code-review]
 - OpenAI: diff-only review "often misses important context about the whole codebase and the interaction of the change with its dependencies"; repo access and execution catch more and raise fewer false alarms. Extra reasoning budget "mostly improves calibration and reduces false alarms." [Verifying code at scale]
 - Greptile v3 recursively follows nested calls; v2's fixed flowchart missed third-file callees. [Greptile v3]
 - CodeRabbit generates grep and ast-grep checks to confirm an assumption before commenting. [CodeRabbit]
@@ -45,13 +47,13 @@ Adopted: section 1, including the security exclusions and the pre-existing BLOCK
 - SWE-PRBench: models "detect only 15-31% of human-flagged issues on the diff-only configuration", yet every model degraded as context grew; a 2,000-token structured diff with a summary beat a 2,500-token full-context prompt. SWR-Bench attributes 48% of false positives to missing context. The fix is targeted context, not more of it. [SWE-PRBench, arXiv 2603.26130; SWR-Bench, arXiv 2509.01494]
 - Matt Pocock's skill reviews on two axes, standards and spec, so one cannot mask the other. [mattpocock-skills code-review]
 
-Adopted: angles A to L and the gap sweep in section 5; the verifier's Grep or single test in section 6; the verifier on `deep-reasoner` (Opus) whenever a HIGH or BLOCKER candidate exists.
+Adopted: angles A to L and the gap sweep in section 5; the verifier's Grep and test runs in section 6; the verifier on `deep-reasoner` (Opus) whenever a HIGH or BLOCKER candidate exists.
 
 ## 5. Severity, confidence, and the comment
 
 - Codex priorities: P0 "only for universal issues that do not depend on any assumptions about the inputs", then P1 urgent, P2 normal, P3 nice to have. Comments are one paragraph, code under four lines, range of at most 10 lines, and must "clearly and explicitly communicate the scenarios, environments, or inputs that are necessary for the bug to arise". No praise. An overall verdict, "patch is correct" or "patch is incorrect", ignores nits. GitHub shows only P0 and P1. [Codex rubric.md; Codex cloud docs]
-- Anthropic's plugin scoring anchors: 0 false positive or pre-existing; 25 possibly real but unverified; 50 verified but minor or rare; 75 verified and likely hit in practice; 100 certain and frequent with direct evidence. Links use the full SHA with context lines. [claude-plugins-official code-review]
-- Claude Code's verifier verdicts: CONFIRMED (name inputs and wrong output, quote the line), PLAUSIBLE (mechanism real, trigger uncertain), REFUTED only when "constructible from the code". "PLAUSIBLE by default" for races, rare-path nils, boundary off-by-ones, partial failures. [Claude Code binary, code-review recipe]
+- An earlier version of Anthropic's plugin had these scoring anchors, which section 6 of the skill adapts: 0 false positive or pre-existing; 25 possibly real but unverified; 50 verified but minor or rare; 75 verified and likely hit in practice; 100 certain and frequent with direct evidence. The current command has no score; its links still use the full SHA with context lines. [claude-plugins-official code-review]
+- Verifier verdicts in the 2.1.299 binary, not re-verified on 2.1.358: CONFIRMED (name inputs and wrong output, quote the line), PLAUSIBLE (mechanism real, trigger uncertain), REFUTED only when "constructible from the code". "PLAUSIBLE by default" for races, rare-path nils, boundary off-by-ones, partial failures. [Claude Code binary, code-review recipe]
 - Anthropic cloud review posts a collapsed "Why this was flagged" section with the evidence. [Claude Code review docs]
 - Codex prompting guide: findings first, ordered by severity with file and line; with none, "state that explicitly and mention any residual risks or testing gaps." [Codex prompting guide]
 
@@ -65,9 +67,9 @@ Adopted: sections 6, 7, 13, 14, and the `Residual risk` line in section 16.
 
 - A validator pass is not free. In a C++ defect-review study the validator cut the false-alarm rate from 94% to 75% but also cut key-bug inclusion from 37% to 20%. In security discovery, adversarial refuters killed 79% of 171 candidates, including an OpenSSL bug ten reviewers had unanimously endorsed; one empirical test settled it. [arXiv 2505.17928; Refute-or-Promote, arXiv 2604.19049]
 
-Implication: the verifier keeps PLAUSIBLE findings at HIGH and BLOCKER rather than demanding proof, and may run one test to settle them. The dry-run `Dropped:` list in section 16 exists so the gate can be tuned on real PRs rather than trusted.
+Implication: the verifier keeps PLAUSIBLE findings at HIGH and BLOCKER rather than demanding proof, and may run the tests that settle them. The `Dropped:` list in section 16 of the skill, printed in both modes, exists so the gate can be tuned on real PRs rather than trusted.
 
-Superseded: the verifier keeps PLAUSIBLE findings by the confidence floors in `skills/pr-review/SKILL.md` section 6 (70, or 60 at MEDIUM or higher), whatever the severity.
+Superseded: the verifier keeps PLAUSIBLE findings by the gate in `skills/pr-review/SKILL.md` section 6: every one at MEDIUM or higher, and one at LOW from confidence 70 (section 28).
 
 ## 7. Confidence is not severity
 
@@ -77,8 +79,8 @@ What the sources do:
 
 - Codex keeps `confidence_score` (0.0 to 1.0) and `priority` (P0 to P3) as separate fields. [Codex rubric.md]
 - Anthropic's security review keeps `severity` and `confidence` as distinct fields and gates only on confidence of exploitability. [claude-code-security-review]
-- Anthropic's plugin folds both into one 0 to 100 score. That is the design the first version copied, and the one that failed. [claude-plugins-official code-review]
-- Anthropic's cloud review posts low-severity findings inline as "Nit: a minor issue, worth fixing but not blocking", caps them at five in its example config, and "findings are tagged by severity and don't approve or block your PR." [Claude Code review docs]
+- An earlier version of Anthropic's plugin folded both into one 0 to 100 score. That is the design the first version copied, and the one that failed. [claude-plugins-official code-review]
+- Anthropic's cloud review posts low-severity findings inline as Nit, "A minor issue worth fixing", and "By itself, a review doesn't approve or block your pull request." Its example `REVIEW.md` caps nits at five. [Claude Code docs, reviewing pull requests; customize code review]
 - Google: "Consider labeling the severity of your comments, differentiating required changes from guidelines or suggestions", with `Nit:`, `Optional:`, and `FYI:` prefixes, and reviewers "should favor approving a CL once it is in a state where it definitely improves the overall code health." [Google eng-practices, comments and standard]
 - Counterpoint: Codex on GitHub "flags only P0 and P1 issues so review comments stay focused on high-priority risks." Where P2 and P3 go is not documented. [Codex cloud docs]
 - No source covers new code with no callers. The rule that unused code gets no discount is this repo's own, from the run above: the author would still fix it, which is the Codex bar.
@@ -101,17 +103,19 @@ Third run, on a race fix: the verifier on its own ran the PR's new test against 
 
 - "Will the tests actually fail when the code is broken?" is Google's test question; for a fix PR the cheapest answer is to run the new test at the base SHA. [Google eng-practices]
 - Google's reviewer guide expects the reviewer to look at the change's effect on the rest of the system, which for a fix means the other places the same defect lives. The Codex bar, "the author of the original PR would likely fix the issue", holds for a sibling occurrence even though the rubric excludes pre-existing bugs in general; it goes in the review body, not inline. [Google eng-practices; Codex rubric.md]
-- Both Codex and Claude Code read rule files from the repository tree, nearest file first; neither reads a reviewer's private files. [Codex rubric.md; Claude Code code-review recipe]
+- The managed reviews read only repository files; local runs of both also load the user's own files: the local `/code-review` "follows your `CLAUDE.md`", `CLAUDE.local.md` "loads alongside `CLAUDE.md`", and Codex reads `AGENTS.md` in its home directory first. [Claude Code docs, review a diff locally; memory; Codex docs, AGENTS.md]
 
 ## 10. Where optional notes go
 
 Fourth run: an approval with no confirmed findings carried a body of status lines plus two plausible notes, and it read as machine output on the PR. Plausible items that pass the gate now post inline, tagged `[Optional]`, capped at five, and never change the review event; an approval without confirmed findings has an empty body. This matches Google's advice to label minor comments at the comment itself (`Nit:`, `Optional:`) and Anthropic's cloud review, which posts Nits inline and blocks nothing. [Google eng-practices, comments; Claude Code review docs]
 
+Superseded: `[Optional]` comments have no cap. No source or run backed the number five, and it could drop a finding.
+
 ## 11. Cost: cache, tools, and re-reviews
 
 Cloudflare's write-up of tuning its review agents gives measured cost changes that carry over. [Obsessive inference optimization, Cloudflare]
 
-- Workers on the same model share a prompt cache only when their requests open with the same text. Cloudflare moved repo-specific text after a shared prefix and saw first-request cache reads rise from 14-26% to 91-99.5%. Briefs now open with the shared rules and context pack, and the worker's own part comes last.
+- Workers on the same model share a prompt cache only when their requests open with the same text. Cloudflare moved repo-specific text after a shared prefix and saw first-request cache reads rise from 14-26% to 91-99.5%. Briefs now open with the shared rules and context pack, and the worker's own part comes last. This may let a later worker read an earlier one's cache; no run here has measured it.
 - Tools a worker cannot use still cost tokens and calls: sub-reviewers that could see the comment-posting tool tried it in 57-76% of sessions. Finders and verifiers now run on the `reviewer` agent, or on `deep-reasoner` for the high-risk tier, instead of `general-purpose`. Both agents are read-only.
 - In 64% of turns the model made a single tool call. The finder now issues its independent reads together in the first turn.
 - About two-thirds of jobs were re-reviews. A re-review now covers only the commits since the reviewed head.
@@ -120,14 +124,14 @@ Cloudflare's write-up of tuning its review agents gives measured cost changes th
 
 ## 12. Owner guidance, convergence, and thread state
 
-Addy Osmani's write-up of how the Claude Code team reviews its own PRs adds four rules. [How the Claude Code team does code review]
+The Claude Code team's write-up of how it reviews its own PRs, by Addy Osmani, Morgan Westlee Lunt and Qing Wang, adds four rules. [How the Claude Code team does code review]
 
 - Code owners keep a `REVIEW.md` that says what matters in their code, limits nitpicking, and lists ignored paths. The context pack now reads it next to the other rule files.
-- "The review process must converge." One PR cycled more than fifty times overnight between an agent author and an agent reviewer, and about 59% of what got flagged was code present since the first pass. Re-reviews now exclude lines unchanged since the reviewed head, and from the fourth review the body asks the author to re-evaluate the approach.
-- "All findings must be addressed -- fixed or the thread is resolved with a reason", and "a finding will be auto-closed if a subsequent commit addresses the problem." A thread resolved with a reason is now final, and `--publish` resolves this account's threads the verifier marks fixed.
-- "Some paths always require another approval -- anything marked as sensitive by owners, and any CI workflow file." CI workflows, release, deploy, and auto-update code now triage as high-risk.
+- "Review has to converge." One CLI PR went through more than fifty rounds of review and fixes overnight, and about 59% of what the reviewer kept flagging was code present since its first pass. Re-reviews now exclude lines unchanged since the reviewed head, and from the fourth review the body asks the author to re-evaluate the approach.
+- "Every finding has to be answered. You either fix it or resolve the thread with a reason." And "If a later commit fixes the issue, the finding clears on its own." A thread resolved with a reason is now final, and `--publish` resolves this account's threads the verifier marks fixed.
+- "Some paths always need a person, anything owners have listed as sensitive and any CI workflow file." CI workflows, release, deploy, and auto-update code now triage as high-risk.
 
-Not adopted: a vote among several agents to confirm findings (section 6's single precision-biased verifier already fills that role), and "agent approvals don't count as human approvals", which would stop this command from approving.
+Not adopted: a vote among several agents to confirm findings (section 6's single precision-biased verifier already fills that role), and "An agent's approval never counts as a person's, either", which would stop this command from approving.
 
 ## 13. A comment a maintainer can scan
 
@@ -147,10 +151,10 @@ Adopted in section 13: the paragraph and fix line must stand alone; the fold is 
 `/tradecraft:pr-review-watch` runs each review as its own `claude -p` process, from the Claude Code docs on headless mode and scheduled tasks.
 
 - A prompt that starts with `/skill-name` expands the skill in `-p`; `--bare` would skip custom commands. [Claude Code docs, headless]
-- `--permission-prompts none` denies anything that would prompt instead of hanging; `--disallowedTools` is the hard form of a "never edit" rule; `--strict-mcp-config` skips every configured MCP server; `--max-budget-usd` stops a run at an estimated spend; `--no-session-persistence` keeps the run out of `/resume`. [Claude Code docs, CLI reference and permission modes]
+- `--permission-prompts none` denies anything that would prompt instead of hanging; `--disallowedTools` is the hard form of a "never edit" rule; `--strict-mcp-config` skips every configured MCP server, though the built-in `claude-artifacts` server can still load; `--no-session-persistence` keeps the run out of `/resume`. [Claude Code docs, CLI reference and permission modes]
 - Tools a worker cannot use still cost tokens and calls, which is the reason for `--strict-mcp-config` and `--disallowedTools` rather than prose. [Obsessive inference optimization, Cloudflare]
-- `/loop` passes a skill as its prompt only when the skill is model-invocable; `disable-model-invocation: true` turns the fire into plain text. A loop fires only between turns and expires after seven days. [Claude Code docs, scheduled tasks]
-- Each review is a separate process because `--max-budget-usd` and `timeout` bound one process, so one stuck or costly review cannot take the others with it. Subagents can start subagents, up to three layers deep by default, so nesting is possible and is not the reason. [Claude Code docs, subagents, "Let subagents spawn their own subagents"; CLI reference]
+- `/loop` passes a skill as its prompt only when the skill is model-invocable; `disable-model-invocation: true` turns the fire into plain text. A loop fires only between turns, and a recurring task expires 30 days after you create it (7 days before Claude Code 2.1.330). [Claude Code docs, scheduled tasks]
+- Each review is a separate process because `timeout` bounds one process, so one stuck review cannot take the others with it. Subagents can start subagents, up to three layers deep by default, so nesting is possible and is not the reason. [Claude Code docs, subagents, "Let subagents spawn their own subagents"; CLI reference]
 - The lock directory exists before the batch writes `lock/pid`. A second pass in that gap finds no pid, and reading that as a dead batch would remove a live lock, so a pid-less lock younger than ten minutes counts as live. [opinion: derived from steps 1 and 5 of `skills/pr-review-watch/SKILL.md`; the ten-minute bound is unmeasured]
 - The Codex step for a disputed verdict follows `docs/orchestration-best-practices.md` section 7, so this document and that one together cover every rule in the command.
 
@@ -173,7 +177,7 @@ Fifth lesson from a run: a 53-file PR got four reviews from this command in 21 h
 
 What the sources do:
 
-- Anthropic's internal reviewer had the same failure: of what later rounds flagged, "about 59% of it was code that had been there since the reviewer's first pass." Fixes: "A round cap. After three rounds, the reviewer asks the author to step back"; "Diff-only re-review after the first few passes"; "No repeats of findings already posted"; a finding "clears on its own" when a later commit fixes it. PRs with five or more rounds fell from 8.9% to 1.5%, and mean reviews to pass from 2.08 to 1.32. [Solving code review at Anthropic]
+- Anthropic's internal reviewer had the same failure: of what later rounds flagged, "about 59% of it was code that had been there since the reviewer's first pass." Fixes: "A round cap. After three rounds, the reviewer asks the author to step back"; "Diff-only re-review after the first few passes"; "No repeats of findings already posted"; a finding "clears on its own" when a later commit fixes it. PRs with five or more rounds fell from 8.9% to 1.5%, and mean reviews to pass from 2.08 to 1.32. [How the Claude Code team does code review]
 - Claude Code's cloud review: a review after a push "focuses on what changed since the last review and posts fewer nits and pre-existing findings"; the body names what is "outside the scope of this re-review and not posted"; the next review "resolves its earlier thread when it judges the issue fixed"; a push with no new changes repeats nothing. [Claude Code docs, reviewing pull requests]
 - Cursor Bugbot: "By default, Bugbot reviews only the changes since the previous Bugbot review" (`incremental: true`), and its pipeline ends with "Dedupe against bugs posted from previous runs." [Bugbot docs; Building Bugbot]
 - CodeRabbit re-runs on each push and pauses automatic reviews after five reviewed commits. Greptile marks a comment addressed when a push touches its file and keeps unresolved findings in the summary. Copilot re-reviews only when configured to and "may repeat the same comments again". Codex posts only P0 and P1. None of them says whether it comments on unchanged lines. [CodeRabbit configuration; Greptile changelog; Copilot code review docs; Codex on GitHub]
@@ -185,23 +189,39 @@ Adopted in section 2, each step tested on the PR above:
 - The new commits are `git rev-list --no-merges --right-only --cherry-pick <reviewed>...<head> ^<remote>/<base>`. `--cherry-pick` drops a commit the author only rebased; `^<base>` drops what a base merge brought in. Across the force-push it listed the 7 fix commits and not the rebased first commit; across the base merge it listed 9 author commits where the two-dot range held 55. A rebase or a base merge is no longer a full review, and an empty list ends the run.
 - The finder gets the patches of those commits, not the PR diff, and reads enclosing functions to judge the new lines. Before verification, `git blame -s -L` at the head decides whether a candidate's line is new; on the PR above it put round 4's anchor on the fix commit and rounds 2 and 3's targets on original commits.
 - An out-of-scope candidate is dropped unless the finder quotes the new line that changes what the old line does. A CONFIRMED BLOCKER gets one `Pre-existing` line.
-- From the third review only CONFIRMED MEDIUM and above post; the fourth asks the author to step back, as Anthropic's cap does. A LOW-only round posts COMMENT with no inline comments and a count, because section 14 of the skill forbids dropping a confirmed finding behind an approval. [opinion]
+- From the third review only CONFIRMED MEDIUM and above post, in the direction of the cloud review, which after a push "posts fewer nits and pre-existing findings"; no source sets the number three. [Claude Code docs, reviewing pull requests] Then the fourth asks the author to step back, as Anthropic's cap does. A LOW-only round posts COMMENT with no inline comments and a count, because section 14 of the skill forbids dropping a confirmed finding behind an approval. [opinion]
 
 Not adopted: naming out-of-scope findings in the body as the cloud review does, since a count with no detail starts a thread without giving the author anything to act on; Greptile's rule that a push touching a file resolves its comment, which closes threads the fix did not address.
 
-## 17. Limits set without a measurement
+## 17. Limits and choices, with their basis
 
-These values in the skills have no cited source and no recorded run. Dates come from `git log -S`. No commit message gives a reason for any of them.
+Every limit in the two review skills, and what backs it. "No source" means no cited source and no recorded run; change such a value when a run shows a better one.
 
-- A worker is resumed at most three times (`skills/lead/SKILL.md`, delegation rules). Set from one session, where a worker resumed 24 times ran 637 calls to a 365k-token context; the cap of three is a judgment, and no run compares it with two or five. No measured source; change it when a run shows a better value.
-- Confidence floor of 60 for PLAUSIBLE at MEDIUM or higher (`skills/pr-review/SKILL.md` section 6). Set 2026-10-14, reworded into the single gate 2026-11-03. No measured source; change it when a run shows a better value.
-- `Up to 6 candidates per angle, up to 8 on high-risk`, and the gap sweep's `up to 8` (`skills/pr-review/SKILL.md` section 5). Set 2026-10-14. No measured source; change it when a run shows a better value.
-- Watcher `-P 3` (three reviews at once). Set 2026-11-03. The skill gives a reason, enough to drain a morning's requests without hitting rate limits, but no measurement. No measured source; change it when a run shows a better value.
-- Watcher `90m` timeout per review (`skills/pr-review-watch/SKILL.md`). Raised from `60m` with section 21; the longest recorded review took 29 minutes, so the value is a margin, not a measurement. No measured source; change it when a run shows a better value. The budget cap left this list: section 21 measures it.
-- The reviewing account can dismiss its own review through the REST API (`skills/pr-review/SKILL.md` section 14). The docs name "anyone with write permissions" and do not mention the reviewer. No run here has made the call; the failures table covers a refusal. Record the first run that does.
-- `maxTurns` 40 on `scout` and 80 on `qa-runner` (`agents/`). No run compares them with other values.
+| Limit | Where | Basis |
+|---|---|---|
+| From the third review, post only CONFIRMED MEDIUM and above | `pr-review` section 2 | Direction: the cloud review posts fewer nits after a push. The number three: no source. |
+| From the fourth review, ask the author to step back | `pr-review` section 2 | "After three rounds, the reviewer asks the author to step back and reconsider the approach." [How the Claude Code team does code review] |
+| One, two or three workers by tier, one verifier | `pr-review` section 4 | Section 26 measures one finder and one verifier. The second finder is below. |
+| PLAUSIBLE at LOW posts from confidence 70 | `pr-review` section 6 | One run: section 8. Section 28 removed the floor at MEDIUM and above. |
+| At most 5 LOW findings, the rest in one line | `pr-review` section 7 | The five is the example in the customize code review docs, not a default. |
+| Escalate after two failures, `oracle` once | `pr-review` section 8 | Direction: "limit retries" [Unhobbling agent harnesses]. The numbers: no source. |
+| Comment range at most 10 lines, title under 80 characters, paragraph code at most 3 lines | `pr-review` sections 10 and 13 | Codex rubric. |
+| `suggestion` at most 5 lines, one line of context around evidence | `pr-review` section 13 | claude-plugins-official code-review command. |
+| Review body of one sentence plus one line per item | `pr-review` section 14 | One run: section 10. |
+| 15 minute interval | `pr-review-watch` | No source; an example the user sets. |
+| A pid-less lock is stale after ten minutes | `pr-review-watch` step 1 | No source: section 14. |
+| `--limit 1000` on the search | `pr-review-watch` step 2 | "the GitHub REST API provides up to 1,000 results for each search" [GitHub REST docs, search]. The pass says so when it reaches it. |
+| One attempt per head | `pr-review-watch` step 3 | Recorded runs: sections 20 and 21. Section 28: a run that an API error with status 401, 403, 429 or 500 and above ended is not an attempt, and an attempted head is named in every pass. |
+| Pause the batch on API status 401, 403, 429 or 500 and above | `pr-review-watch` step 5 | Section 28. That a plan's usage limit ends a run with status 429 is an assumption: no recorded run ended on an API error. An error with no status, such as a lost connection, does not pause and stays `failed`. |
+| `-P 3`, three reviews at once | `pr-review-watch` step 5 | No source. The skill gives a reason, to drain a morning's requests without hitting rate limits. |
+| `90m` timeout per review | `pr-review-watch` step 5 | Recorded runs: 334 reviews from 2026-11-03 to 2026-12-28 had a median wall time of 10.1 minutes and a longest of 44.1. |
+| `-k 30s` after the timeout | `pr-review-watch` step 5 | No source. |
+
+Choices that are not limits but also lack a measurement:
+
+- The reviewing account can dismiss its own review through the REST API (`skills/pr-review/SKILL.md` section 14). The docs name "anyone with write permissions" and do not mention the reviewer. The REST docs add: "To dismiss a pull request review on a protected branch, you must be a repository administrator or be included in the list of people or teams who can dismiss pull request reviews." No run here has made the call; the failures table covers a refusal. Record the first run that does. [GitHub REST docs, pull request reviews]
 - `deep-reasoner` at `high`, `oracle` at `xhigh`, and `implementer` at `medium` (`agents/`). `medium` is the documented starting level; `high` and `xhigh` are the owner's choice, above a lead at `medium`. Section 26 measures review work only. Change one when a run shows a better value.
-- Second finder on the high-risk tier (`skills/pr-review/SKILL.md` section 4). Set after Bugbot's reordering trick (section 1); the verification post says adding a second reviewer is "often a worse approach than tuning the primary". No run here compares one finder with two. No measured source; change it when a run shows a better value. [How the Claude Code team thinks about verification]
+- Second finder on the high-risk tier (`skills/pr-review/SKILL.md` section 4). Set after Bugbot's reordering trick (section 1); the verification post says adding a second reviewer is "often a worse approach than tuning the primary". No run here compares one finder with two. [How the Claude Code team thinks about verification]
 
 ## 18. Rule files come from the base
 
@@ -216,7 +236,7 @@ Adopted in section 2: rule files are listed and read at the base SHA, with `git 
 A LOW-only round posted COMMENT, so a PR with nothing but minor findings waited for a person when the review had found nothing worth blocking on.
 
 - Google: approve once a change "definitely improves the overall code health", even if it "isn't perfect"; a comment marked "Nit:" is optional and does not block. [Google eng-practices, standard]
-- Claude Code's managed Code Review "never approves or blocks the pull request, so the decision to merge stays with your team"; its check run concludes neutral. This command approves anyway, as it already did with no findings, because the owner chose that on 2026-11-17. [Claude Code docs, code review] [opinion]
+- Of Claude Code's managed Code Review the docs say: "By itself, a review doesn't approve or block the pull request. To set who has to approve based on the review's result, use a Claude Approvals policy file." Its check run concludes neutral. This command approves anyway, as it already did with no findings, because the owner chose that on 2026-11-17. [Claude Code docs, code review] [opinion]
 - Copilot code review submits only comment reviews, so its feedback never counts toward a required approval. [Copilot code review docs]
 - GitHub branch protection can dismiss an approval when a push or a merge-base change alters the diff; that is the guard against commits added after an approval, and it is a repository setting, not something this command controls. [GitHub docs, protected branches; OpenSSF SCM best practices]
 - Practitioners who let a bot approve gate it on what the change touches, not only on the bot's findings, and approve after CI passes; a rule that counted only resolved bot comments could not tell test fixtures from billing logic. [Rewind, AI approval; Augment, approval guardrails] Bot approval invites automation bias: a polished PR draws a quick approval where it most needs a close look. [Codacy, automation bias]
@@ -259,13 +279,14 @@ Adopted:
 - The watcher starts each review with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`; its `timeout` is the outer bound. The README shows the same variable for a review started by hand.
 - Section 4 of the skill no longer asks for the foreground. The lead ends its turn while finders run in the background, continues on their completion notices, and never verifies or publishes on a partial set.
 - `--max-budget-usd 25`: the third run of PR B needed 15.67 USD to post, so the cap leaves that review about 9 USD of room and still bounds a runaway.
+  Superseded: section 28 removes the cap.
 - The watcher's report prints `not posted` with the run's `Mode:` line for a result with no `Review:` line or `Review: none`. Before, the batch report printed such a run's `Findings:` line, which read like a finished review.
 
 Not adopted:
 
-- An automatic second attempt for a result that posted nothing: it spends up to the cap again on every such head, and a review a project rule withheld would run again on every pass. The user deletes the result file to ask for one.
+- An automatic second attempt for a result that posted nothing: it spends up to the cap again on every such head, and a review a project rule withheld would run again on every pass. The user deletes the result file to ask for one. Section 28 adds one case that is not an attempt: a run that an API error with status 401, 403, 429 or 500 and above ended.
 - `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`, which the docs say makes Claude wait for subagents: it also removes background shell commands, and no run here has tried a review under it.
-- A lower cap with the verifier on a cheaper model: no run here compares verifiers, so the routing in section 4 of the skill stays, and the cap moves instead.
+- A lower cap with the verifier on a cheaper model: no run here compares verifiers, so the routing in section 4 of the skill stays.
 
 ## 22. Running PR code and approving need a trust check
 
@@ -292,6 +313,8 @@ Two gaps showed up when the skills were read against Uber's agent-skill work: a 
 
 Implication: `skills/pr-review/SKILL.md` section 17 and a `Failures` section in `skills/pr-review-watch/SKILL.md` name each failure, how it shows and what to do, and never answer with "retry" alone; a PR with no checks counts as no failed check and the review never waits for one. The watcher's report appends cost, lead turns and minutes to every PR's line, read from the result file with one `jq` command, so a rule change shows its effect on a review's cost. `num_turns` counts only the lead's own turns: 3 turns on a 5.08 USD run, so the number is labeled `lead turns`. [measured, 2026-11-25] When Codex cannot run (no credits), a fresh `tradecraft:reviewer` briefed with the code and not the lead's conclusion gives the second opinion, because the point of the escalation is a reader that has not seen the verdict; a different provider is lost, and `Residual risk` says so. [opinion] A worker report gets a `Friction` field (`docs/orchestration-best-practices.md` section 5), so a tool or doc that misbehaved reaches its owner.
 
+Superseded: `num_turns` and `duration_ms` describe the last turn of a run with background workers, not the review. The report drops lead turns and takes minutes from the batch's own clock (section 28).
+
 Not adopted: Uber's per-invocation cost comparison as an automated check; the watcher prints the numbers and a person compares them.
 
 ## 24. A change request that outlives its findings
@@ -300,7 +323,7 @@ On a real PR this command requested changes at one head for two HIGH findings, t
 
 - The PR's `reviewDecision` stayed `CHANGES_REQUESTED` and its merge state `BLOCKED` after the COMMENT, with two approvals at the head on a branch that needs two. [measured, 2026-11-26]
 - The branch rule had `dismiss_stale_reviews_on_push` on. Four pushes dismissed another reviewer's approval as stale and left the change request in force. [measured, 2026-11-26]
-- "If a person with admin permissions chooses the Request changes option in a review, then that person must approve the pull request before the pull request can be merged", and when that reviewer is not available "anyone with write permissions for the repository can dismiss the blocking review". [GitHub docs, about protected branches] [official doc]
+- "If a person with admin permissions chooses the Request changes option in a review, then that person must approve the pull request before the pull request can be merged", and when that reviewer is not available "anyone with write permissions for the repository can dismiss the blocking review". [GitHub docs, about protected branches] [official doc] The REST docs add a condition: "To dismiss a pull request review on a protected branch, you must be a repository administrator or be included in the list of people or teams who can dismiss pull request reviews." [GitHub REST docs, pull request reviews] [official doc]
 - A review is dismissed with `PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals`; `message` is required and `event` can only be `DISMISS`. [GitHub REST docs, pull request reviews] [official doc]
 - The COMMENT came from the high-risk rule in section 19, which writes no reason in the body, and the run also held an `[Optional]` rated HIGH that the summary line `highest LOW` did not show. The owner could not tell from GitHub why the approval was missing. [measured, 2026-11-26]
 - The wording follows the prompting guide: give the reason beside the instruction ("Claude can generalize from the explanation") and say what to do, not what to avoid. [Claude prompting best practices] [official doc]
@@ -365,11 +388,75 @@ One high-risk dry run on a public Django pull request, once before these edits a
 
 Not adopted: moving the watcher's steps into a shell script, because it replaces a working flow and needs its own test against GitHub; `omitClaudeMd` on `deep-reasoner`, because `/tradecraft:lead` needs the project's rules there; splitting the review skill to survive compaction, because no recorded review compacted.
 
+## 28. Limits that dropped work, and how a headless result is read
+
+Decided by the owner on 2026-12-28: a limit with no source goes, and a safeguard that stays must never drop work without saying so. The 336 result files under `~/.cache/pr-review-watch/results/` were read that day. [measured]
+
+| what a result file shows | files |
+|---|---|
+| a `Review:` line, `is_error: false` | 274 |
+| a `Review:` line, `is_error: true` | 42 |
+| no `Review:` line, `is_error: false` | 16 |
+| no `Review:` line, `is_error: true` | 2 |
+| not valid JSON | 2 |
+| a permission denial marked `auto_mode_unchecked` | 44 |
+| `earlier_results` present | 18 |
+| `api_error_status` other than `null` | 0 |
+
+What the docs say about the result of `claude -p --output-format json`:
+
+- After background work starts another turn, `result` holds only the last turn's text, and from Claude Code 2.1.353 "the `earlier_results` array lists Claude's answers from earlier turns", oldest first. [documented: Claude Code docs, headless]
+- A run that a failed sign-in or a rate limit ended has `is_error: true` and `subtype` still `success`; `result` then holds the error text. [documented: Claude Code docs, headless; Agent SDK, agent loop, "Handle the result"]
+- `api_error_status` is "the HTTP status code of the API error that terminated the conversation", and `null` or absent when no API error ended the turn. [documented: Agent SDK, TypeScript reference]
+- A `success` result also has `is_error: true` when auto mode could not check an action, which shows as a permission denial with `auto_mode_unchecked`. `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1` keeps `is_error` false there, from Claude Code 2.1.337. [documented: Agent SDK, TypeScript reference; Claude Code docs, environment variables]
+- `duration_ms` and `num_turns` are listed with no scope. In these files the high-risk median of `duration_ms` is 1.9 minutes against 18.8 minutes of wall time, and a 5.08 USD run shows 3 turns: both describe the last turn. [measured]
+
+So the watcher printed `failed` for 42 finished reviews, would print `not posted` for a report that a later turn pushed into `earlier_results` (none of the 18 files shows that yet), and printed minutes and turns that belong to one turn.
+
+Fetching into a shared clone, on git 2.98.0 in a scratch repository: the remote's base branch moved, then 8 fetches of one clone started together, 30 rounds. [measured]
+
+| fetch command | failed |
+|---|---|
+| `git fetch origin main feature` | 210 of 240 |
+| the same with `core.filesRefLockTimeout` and `core.packedRefsTimeout` at 60000 | 210 of 240 |
+| `git fetch --refmap= origin main feature` | 0 of 240 |
+| `git fetch --refmap= --no-tags origin main feature` | 0 of 240 |
+
+Every failure read `cannot lock ref 'refs/remotes/origin/main': is at <sha> but expected <sha>`. Git's lock timeout is "the length of time, in milliseconds, to retry when trying to lock an individual reference", default 100. [documented: git-config, `core.filesRefLockTimeout`] It does not apply here: the loser got the lock and found that the ref had moved since it read it, so waiting longer changes nothing. An empty `--refmap` makes git "ignore the configured refspecs and rely entirely on the refspecs supplied as command-line arguments", so the fetch brings the objects and writes no remote-tracking ref. [documented: git-fetch, `--refmap`] A clone whose remote sets `tagOpt = --tags` still wrote a tag ref on such a fetch; with `--no-tags` it wrote none. [measured] The commit at the base tip was in the clone after such a fetch. [measured]
+
+Adopted:
+
+- No spending cap on a review. A cap of 10 USD ended two reviews before their verifier (section 21), and a review cut at a cap posts nothing after spending all of it. Under the cap of 25 USD no recorded review was cut, but one posted at 24.97 USD, 0.03 under it; another posted at 43.18 USD, and the files do not record the flags it ran with. `timeout 90m` stays as the one bound on a stuck review: the longest of 334 recorded reviews took 44.1 minutes.
+- No request-age window. The search has no `--updated` filter and step 3 no longer reads the PR timeline. Two checks keep a PR from a second review at one head, and both were there before: a review by this account at the head, and a result file for the head.
+- A backlog runs most recently updated first, three at a time, and the rest queue. [recommendation: the PRs somebody touched last are the ones somebody is waiting on]
+- A head that was attempted and has no review is named in every pass, with the way to try it again. Before, it was counted as handled and never shown. Every pass that found a request prints how many are to review, reviewed, attempted, without a clone, or not yours (a request that names a team, or that is gone).
+- A run that an API error ended with status 401, 403, 429 or 500 and above, and that left no `Review:` line, is not an attempt: the batch renames its files to `.paused.json` and `.paused.err`, writes `paused`, and skips the reviews not yet started. The next pass on the `/loop` timer takes them again. Those statuses are about the account or the API, so every later review in the batch would fail the same way and use up its head. Any other status stays `failed`: a request the API refuses for its size is about that PR.
+- The report is the last answer in `earlier_results` and `result` that holds a `Review:` line. A posted review is tested for before `is_error`, and the run starts with `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`. Minutes come from `seconds=`, which the batch writes beside `exit=`; lead turns are gone from the line.
+- A PLAUSIBLE finding at MEDIUM or higher posts as `[Optional]` at any confidence. The floor of 60 had no source, and with it a PLAUSIBLE HIGH at 55 was dropped. More approvals will be withheld, because section 14 of the skill withholds on an `[Optional]` at MEDIUM or above. The floor of 70 at LOW stays: section 8 records the run behind it.
+- The review fetches with `--refmap= --no-tags` and reads the base tip with `git ls-remote`, in place of waiting five seconds and trying once more. The re-review scope excludes `^<base tip>`.
+- The batch feeds `xargs` three NUL-ended fields per PR (`xargs -0 -n 3`). With one line per PR, `xargs` split a clone path at its space: the review never started, its result went under the wrong name, and the PR came back in every pass. [verified by a run against a scripted `claude`, before and after]
+- A `lock` that is missing after a failed `mkdir` is an error to print, not a running batch. "Writes anywhere else, such as directly in your home folder, can fail" inside the Bash sandbox, and `find` on a missing directory prints nothing, which step 1 read as a young lock. The skill says to run its state, `gh` and batch commands with the sandbox off. [documented: Claude Code sandboxing] [verified by a run: `mkdir` under `~/.cache` printed `Operation not permitted`]
+- The review adds and removes its worktrees with the sandbox off. In a headless session on Claude Code 2.1.358, macOS, `git worktree add --detach` inside the sandbox printed `could not create directory of '.git/worktrees/<name>': Operation not permitted` and wrote nothing. [verified by a run] The public pages do not state it, so the check is a run, again when the pin moves.
+
+Not adopted:
+
+- A cap of 60 USD: a number from two reviews, and it keeps the failure where a review is cut before it posts.
+- `CLAUDE_CODE_RETRY_WATCHDOG=1`, which the docs give for unattended sessions "to keep retrying `429` and `529` capacity errors": the review would wait inside its 90 minutes, and a wait that outlasts them ends as `capped` and uses up the head. The pause hands the wait to the `/loop` timer. [documented: Claude Code docs, errors]
+- A second automatic attempt for every `failed` run: a failure that is about the PR would run again in every pass and hold up the rest.
+- A longer git lock timeout: measured above, it does not help.
+- A lock around the fetch: more state to go stale, for a collision the fetch no longer has.
+
 ## Sources
 
 - [Effort parameter - Claude Developer Platform](https://platform.claude.com/docs/en/build-with-claude/effort)
-- Claude Code built-in `/code-review` recipe, extracted from the `claude` 2.1.299 binary (strings `Angle A`, `PLAUSIBLE by default`, `Sweep for gaps`)
+- Claude Code built-in `/code-review` recipe, extracted from the `claude` 2.1.299 binary (strings `Angle A`, `PLAUSIBLE by default`, `Sweep for gaps`), not re-verified on 2.1.358
 - [Claude Code review docs](https://code.claude.com/docs/en/code-review)
+- [Claude Code docs, headless](https://code.claude.com/docs/en/headless), [errors](https://code.claude.com/docs/en/errors), [environment variables](https://code.claude.com/docs/en/env-vars), [sandboxing](https://code.claude.com/docs/en/sandboxing); Agent SDK, [agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) and [TypeScript reference](https://code.claude.com/docs/en/agent-sdk/typescript)
+- [git-fetch](https://git-scm.com/docs/git-fetch), [git-config](https://git-scm.com/docs/git-config)
+- [GitHub REST docs, search](https://docs.github.com/en/rest/search/search)
+- [Claude Code docs, review a diff locally](https://code.claude.com/docs/en/code-review-local), [customize code review](https://code.claude.com/docs/en/code-review-customize), [memory](https://code.claude.com/docs/en/memory)
+- [Codex docs, AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+- [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/)
 - [claude-plugins-official code-review command](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-review/commands/code-review.md)
 - [claude-code-security-review prompts](https://github.com/anthropics/claude-code-security-review)
 - [Codex review rubric](https://github.com/openai/codex/blob/main/codex-rs/prompts/templates/review/rubric.md), also embedded in the `codex` 0.162.1 binary
@@ -392,14 +479,13 @@ Not adopted: moving the watcher's steps into a shell script, because it replaces
 - [Obsessive inference optimization, Cloudflare](https://blog.cloudflare.com/obsessive-inference-optimization/)
 - [AI code review at Cloudflare](https://blog.cloudflare.com/ai-code-review/)
 - mattpocock-skills `code-review` skill, installed plugin cache
-- [How the Claude Code team does code review, Addy Osmani](https://x.com/addyosmani/status/2114604912520921136)
 - [Codex review prompt, public copy](https://gist.github.com/cbh123/ce4893a10ed2b87a89d9114b08118a08), [Codex on GitHub](https://learn.chatgpt.com/docs/third-party/github)
 - [CodeRabbit configuration reference](https://docs.coderabbit.ai/reference/configuration), [PostHog #105516](https://github.com/PostHog/posthog/pull/105516), [How AI code review works, cubic](https://www.cubic.dev/blog/how-ai-code-review-works)
 - [Greptile, your first PR review](https://www.greptile.com/docs/code-review/first-pr-review)
 - [GitHub docs, collapsed sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections), [commenting on a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request), [basic formatting syntax, alerts](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax)
 - [Conventional Comments](https://conventionalcomments.org)
 - [Claude Code docs: headless](https://code.claude.com/docs/en/headless), [CLI reference](https://code.claude.com/docs/en/cli-reference), [permission modes](https://code.claude.com/docs/en/permission-modes), [scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks), [skills](https://code.claude.com/docs/en/skills), [sub-agents](https://code.claude.com/docs/en/sub-agents), [environment variables](https://code.claude.com/docs/en/env-vars)
-- [Solving code review at Anthropic](https://claude.dev/blog/solving-code-review-at-anthropic/)
+- [How the Claude Code team does code review, Addy Osmani, Morgan Westlee Lunt and Qing Wang](https://claude.dev/blog/solving-code-review-at-anthropic/), published 2026-10-15
 - [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/), published 2026-11-16
 - [Claude Code docs, reviewing pull requests](https://code.claude.com/docs/en/code-review-pull-requests)
 - [Bugbot docs](https://cursor.com/docs/bugbot)

@@ -1,7 +1,8 @@
 # Contributing
 
 This repo holds prompt files for Claude Code: skills, subagent definitions, and the sourced rules they follow. There is
-nothing to build, lint, or unit test. Frontmatter fields and the way the pieces fit are described in `CLAUDE.md`.
+nothing to build or unit test. `claude plugin validate .` checks the manifests and the YAML, but it does
+not catch a misspelled agent field. Frontmatter fields and the way the pieces fit are described in `CLAUDE.md`.
 
 ## Development loop
 
